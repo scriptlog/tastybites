@@ -40,8 +40,8 @@ $offset = isset($offset) ? (int)$offset : 0;
             <div class="col">
                 <header class="mb-3">
                     <h3 class="h5 font-weight-bold">
-                        Post Comments
-                        <span class="badge badge-secondary"><?= $total_records ?></span>
+                        <?= theme_escape_html(t('nav.comments')); ?>
+                        <span class="badge badge-secondary"><?= theme_escape_html((string)$total_records); ?></span>
                     </h3>
                 </header>
             </div>
@@ -52,7 +52,7 @@ $offset = isset($offset) ? (int)$offset : 0;
         <div class="col-12">
             <div id="comments" data-post-id="<?= $post_id ?>"></div>
             <div class="text-center mt-3">
-                <button id="load-more" class="btn btn-outline-primary">Load More Comments</button>
+                <button id="load-more" class="btn btn-outline-primary"><?= theme_escape_html(t('comments.load_more')); ?></button>
             </div>
         </div>
     </div>
