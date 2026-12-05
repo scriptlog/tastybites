@@ -21,7 +21,6 @@ if (!empty($archives)) {
     }
 }
 
-$permalinksEnabled = function_exists('is_permalink_enabled') && is_permalink_enabled() === 'yes';
 ?>
 
 <div class="container mt-4">
@@ -29,10 +28,10 @@ $permalinksEnabled = function_exists('is_permalink_enabled') && is_permalink_ena
         <div class="posts-listing col-lg-8">
 
             <div class="archive-header">
-                <h1><?= t('nav.archives'); ?></h1>
-                <p class="archive-description"><?= sprintf(t('archive.browse_all'), array_sum(array_map(function ($y) {
-    return count($y);
-                                               }, $archivesByYear))); ?></p>
+                <h1><?= theme_escape_html(t('nav.archives')); ?></h1>
+                <p class="archive-description"><?= theme_escape_html(sprintf(t('archive.browse_all'), array_sum(array_map(function ($y) {
+                    return count($y);
+                }, $archivesByYear)))); ?></p>
             </div>
 
             <div class="row">
@@ -47,15 +46,13 @@ $permalinksEnabled = function_exists('is_permalink_enabled') && is_permalink_ena
                                     $monthName = $monthNames[$month] ?? $month;
                                     $total = (int)$archive['total_archive'];
 
-                                    $archive_url = $permalinksEnabled
-                                        ? app_url() . '/archive/' . $month . '/' . $year
-                                        : app_url() . '?a=' . $year . $month;
+                                    $archive_url = theme_archive_url($month, (string)$year);
                                     ?>
                                     <div class="archive-item d-flex justify-content-between align-items-center">
-                                        <a href="<?= theme_escape_html($archive_url); ?>" class="archive-link">
+                                        <a href="<?= $archive_url; ?>" class="archive-link">
                                             <span class="archive-month"><?= theme_escape_html($monthName); ?></span>
                                         </a>
-                                        <span class="archive-count"><?= $total; ?> <?= $total === 1 ? t('archive.post') : t('archive.posts'); ?></span>
+                                        <span class="archive-count"><?= $total; ?> <?= theme_escape_html($total === 1 ? t('archive.post') : t('archive.posts')); ?></span>
                                     </div>
                                 <?php endforeach; ?>
                             </div>
@@ -65,7 +62,7 @@ $permalinksEnabled = function_exists('is_permalink_enabled') && is_permalink_ena
                     <div class="col-12">
                         <div class="widget text-center py-5">
                             <i class="fa fa-calendar-o fa-3x text-muted mb-3" aria-hidden="true"></i>
-                            <p class="text-muted"><?= t('archive.empty'); ?></p>
+                            <p class="text-muted"><?= theme_escape_html(t('archive.empty')); ?></p>
                         </div>
                     </div>
                 <?php endif; ?>
