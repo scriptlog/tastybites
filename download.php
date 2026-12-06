@@ -1,7 +1,9 @@
 <?php
 defined('SCRIPTLOG') || die('Direct access not permitted');
 
-$identifier = isset($_GET['download']) ? trim($_GET['download']) : '';
+$identifier = isset($_GET['download'])
+    ? preg_replace('/[^a-zA-Z0-9\-]/', '', trim((string)$_GET['download'], " \t\n\r\0\x0B"))
+    : '';
 
 if (empty($identifier)) {
     $identifier = $GLOBALS['download_identifier'] ?? '';
@@ -48,7 +50,7 @@ $fileExtension = pathinfo($filename, PATHINFO_EXTENSION);
             <?php if (isset($downloadPageData['error'])) : ?>
             <div class="alert alert-danger" role="alert">
                 <h3>Download Error</h3>
-                <p><?= safe_html($downloadPageData['error']); ?></p>
+                <p><?= theme_escape_html((string)($downloadPageData['error'])); ?></p>
                 <?php if (!empty($downloadPageData['expired'])) : ?>
                 <p>The download link has expired. Please contact the site administrator for a new link.</p>
                 <?php endif; ?>
@@ -58,42 +60,42 @@ $fileExtension = pathinfo($filename, PATHINFO_EXTENSION);
                 <div class="card-header">
                     <h3 class="card-title mb-0">
                         <i class="fa <?= $fileIcon; ?>"></i>
-                        <?= safe_html($downloadPageData['media']['media_caption'] ?? 'Download File'); ?>
+                        <?= theme_escape_html((string)($downloadPageData['media']['media_caption'] ?? 'Download File')); ?>
                     </h3>
                 </div>
                 <div class="card-body">
 
                     <div class="file-info mb-3">
                         <?php if (!empty($fileExtension)) : ?>
-                        <span class="badge badge-secondary"><?= strtoupper(safe_html($fileExtension)); ?></span>
+                        <span class="badge badge-secondary"><?= strtoupper(theme_escape_html((string)($fileExtension))); ?></span>
                         <?php endif; ?>
                         <?php if (!empty($downloadPageData['media']['media_type'])) : ?>
-                        <span class="badge badge-info"><?= safe_html($downloadPageData['media']['media_type']); ?></span>
+                        <span class="badge badge-info"><?= theme_escape_html((string)($downloadPageData['media']['media_type'])); ?></span>
                         <?php endif; ?>
                         <?php if (!empty($downloadPageData['file_size'])) : ?>
-                        <span class="badge badge-secondary"><?= safe_html($downloadPageData['file_size']); ?></span>
+                        <span class="badge badge-secondary"><?= theme_escape_html((string)($downloadPageData['file_size'])); ?></span>
                         <?php endif; ?>
                         <dl class="row" style="margin-top: 10px;">
                             <dt class="col-sm-3">Filename</dt>
-                            <dd class="col-sm-9"><?= safe_html($downloadPageData['media']['media_filename'] ?? ''); ?></dd>
+                            <dd class="col-sm-9"><?= theme_escape_html((string)($downloadPageData['media']['media_filename'] ?? '')); ?></dd>
                             <dt class="col-sm-3">Type</dt>
-                            <dd class="col-sm-9"><?= safe_html($downloadPageData['media']['media_type'] ?? ''); ?></dd>
+                            <dd class="col-sm-9"><?= theme_escape_html((string)($downloadPageData['media']['media_type'] ?? '')); ?></dd>
                             <dt class="col-sm-3">Size</dt>
-                            <dd class="col-sm-9"><?= safe_html($downloadPageData['file_size'] ?? ''); ?></dd>
+                            <dd class="col-sm-9"><?= theme_escape_html((string)($downloadPageData['file_size'] ?? '')); ?></dd>
                         </dl>
                     </div>
 
                     <hr>
 
                     <div class="download-action text-center">
-                        <a href="<?= safe_html($downloadPageData['download_url']); ?>" class="btn btn-lg btn-primary">
+                        <a href="<?= theme_escape_html((string)($downloadPageData['download_url'] ?? '#')); ?>" class="btn btn-lg btn-primary">
                             <i class="fa fa-download"></i> Download Now
                         </a>
 
                         <div class="copy-link mt-3">
                             <p class="text-muted small">Share this link:</p>
                             <div class="input-group">
-                                <input type="text" id="download-share-url" class="form-control" value="<?= safe_html($downloadPageData['download_url']); ?>" readonly>
+                                <input type="text" id="download-share-url" class="form-control" value="<?= theme_escape_html((string)($downloadPageData['download_url'] ?? '')); ?>" readonly>
                                 <div class="input-group-append">
                                     <button id="copy-link-btn" class="btn btn-outline-secondary" type="button" aria-label="Copy download link to clipboard">
                                         <i class="fa fa-copy"></i> Copy
@@ -108,8 +110,8 @@ $fileExtension = pathinfo($filename, PATHINFO_EXTENSION);
                     <hr>
                     <div class="support-section text-center">
                         <p class="text-muted">Support this project</p>
-                        <a href="<?= safe_html($downloadPageData['support_url']); ?>" class="btn btn-success" target="_blank" rel="noopener noreferrer">
-                            <i class="fa fa-heart"></i> <?= !empty($downloadPageData['support_label']) ? safe_html($downloadPageData['support_label']) : safe_html($downloadPageData['support_url']); ?>
+                        <a href="<?= theme_escape_html((string)($downloadPageData['support_url'])); ?>" class="btn btn-success" target="_blank" rel="noopener noreferrer">
+                            <i class="fa fa-heart"></i> <?= !empty($downloadPageData['support_label']) ? theme_escape_html((string)($downloadPageData['support_label'])) : theme_escape_html((string)($downloadPageData['support_url'])); ?>
                         </a>
                     </div>
                     <?php endif; ?>
@@ -118,7 +120,7 @@ $fileExtension = pathinfo($filename, PATHINFO_EXTENSION);
                 <div class="card-footer text-muted">
                     <small>
                         <i class="fa fa-clock-o"></i>
-                        Expires: <?= date('F j, Y g:i A', $downloadPageData['expires_at']); ?>
+                        Expires: <?= isset($downloadPageData['expires_at']) ? date('F j, Y g:i A', (int)$downloadPageData['expires_at']) : '-'; ?>
                     </small>
                 </div>
             </div>
