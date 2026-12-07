@@ -18,23 +18,23 @@ if (function_exists('featured_post')) :
     ?>
 
 <section class="hero"
-    style="background-image: linear-gradient(rgba(29,53,87,0.8),rgba(29,53,87,0.8)),url('<?= !empty($featured_hero_img) ? rawurlencode(invoke_frontimg($featured_hero_img, false)) : 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1920&q=80'; ?>')"
+    style="background-image: linear-gradient(rgba(29,53,87,0.8),rgba(29,53,87,0.8)),url('<?= !empty($featured_hero_img) ? theme_escape_html(invoke_frontimg($featured_hero_img, false)) : 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1920&q=80'; ?>')"
     role="img" aria-label="<?= isset($featured_hero_title) && $featured_hero_title !== '' ? $featured_hero_title : 'TastyBites Hero'; ?>">
     <div class="container">
-        <?php if (isset($featured_hero_title)) : ?>
+        <?php if (isset($featured_hero_title) && $featured_hero_title !== '') : ?>
             <h1><?= $featured_hero_title; ?></h1>
         <?php else : ?>
-            <h1>Welcome to TastyBites</h1>
+            <h1><?= theme_escape_html(t('home.intro.welcome')); ?></h1>
         <?php endif; ?>
-        <p>Discover delicious recipes, cooking tips, and food stories from our kitchen to yours. Join us on a culinary journey!</p>
-        <form action="#" method="GET" role="search" class="hero-search-form mt-4" id="hero-search-form">
+        <p><?= theme_escape_html(t('home.intro.description')); ?></p>
+        <form action="<?= theme_escape_html(theme_search_url()); ?>" method="GET" role="search" class="hero-search-form mt-4" id="hero-search-form">
             <div class="form-row justify-content-center">
                 <div class="col-sm-8 col-md-6 mb-2 mb-sm-0">
-                    <label for="hero-search-input" class="sr-only">Search</label>
-                    <input type="search" id="hero-search-input" name="q" class="form-control form-control-lg" placeholder="Search recipes..." autocomplete="off" minlength="2" required>
+                    <label for="hero-search-input" class="sr-only"><?= theme_escape_html(t('sidebar.search.title')); ?></label>
+                    <input type="search" id="hero-search-input" name="q" class="form-control form-control-lg" placeholder="<?= theme_escape_html(t('sidebar.search.placeholder')); ?>" autocomplete="off" minlength="2" required>
                 </div>
                 <div class="col-sm-4 col-md-3">
-                    <button type="submit" class="btn btn-primary btn-lg btn-block">Search</button>
+                    <button type="submit" class="btn btn-primary btn-lg btn-block"><?= theme_escape_html(t('sidebar.search.submit')); ?></button>
                 </div>
             </div>
             <div id="hero-search-results" class="hero-search-results mt-3" aria-live="polite" aria-atomic="true" style="display:none;"></div>
@@ -47,27 +47,58 @@ if (function_exists('featured_post')) :
             var timer = null;
             var minLength = 2;
             var delay = 300;
+            var labels = (typeof scriptlog_vars !== 'undefined' && scriptlog_vars.search)
+                ? scriptlog_vars.search
+                : {
+                    count: 'Found %count% result(s)',
+                    no_results: 'No results found for "%keyword%"',
+                    error: 'Search is temporarily unavailable. Please try again later.',
+                    type_post: 'Article',
+                    type_page: 'Page'
+                };
+
+            function escapeHtml(value) {
+                return String(value == null ? '' : value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function format(template, params) {
+                var value = String(template || '');
+                Object.keys(params).forEach(function(key) {
+                    value = value.split('%' + key + '%').join(escapeHtml(params[key]));
+                });
+                return value;
+            }
 
             function performSearch(keyword) {
                 results.style.display = 'block';
-                results.innerHTML = '<div class="text-center"><i class="fa fa-spinner fa-spin"></i> Searching...</div>';
-                var url = (typeof scriptlog_vars !== 'undefined' ? scriptlog_vars.api_url : '<?= app_url(); ?>/api/v1') + '/search?q=' + encodeURIComponent(keyword) + '&type=all';
+                results.innerHTML = '<div class="text-center"><i class="fa fa-spinner fa-spin"></i> ' + escapeHtml(labels.loading || 'Searching...') + '</div>';
+                var apiUrl = (typeof scriptlog_vars !== 'undefined' ? scriptlog_vars.api_url : '<?= theme_escape_html(app_url()); ?>/api/v1');
+                var url = apiUrl + '/search?q=' + encodeURIComponent(keyword) + '&type=all';
+
                 fetch(url, { headers: { 'Accept': 'application/json' } })
-                    .then(function(r) { return r.json(); })
+                    .then(function(r) {
+                        if (!r.ok) { throw new Error('search request failed'); }
+                        return r.json();
+                    })
                     .then(function(response) {
                         if (response.success && response.data && response.data.results && response.data.results.length > 0) {
-                            var html = '<div class="search-result-count text-white mb-2">Found ' + response.data.total + ' result(s)</div>';
+                            var html = '<div class="search-result-count text-white mb-2">' + format(labels.count, { count: response.data.total }) + '</div>';
                             response.data.results.slice(0, 5).forEach(function(item) {
-                                var typeLabel = item.type === 'page' ? 'Page' : 'Post';
-                                html += '<div class="hero-search-item"><a href="' + item.url + '" class="hero-search-link"><strong>' + item.title + '</strong><br><span class="small opacity-75">' + typeLabel + '</span></a></div>';
+                                var typeLabel = item.type === 'page' ? labels.type_page : labels.type_post;
+                                html += '<div class="hero-search-item"><a href="' + escapeHtml(item.url) + '" class="hero-search-link"><strong>' + escapeHtml(item.title) + '</strong><br><span class="small opacity-75">' + escapeHtml(typeLabel) + '</span></a></div>';
                             });
                             results.innerHTML = html;
                         } else {
-                            results.innerHTML = '<div class="text-white-50">No results found for "<strong>' + keyword + '</strong>"</div>';
+                            results.innerHTML = '<div class="text-white-50">' + format(labels.no_results, { keyword: keyword }) + '</div>';
                         }
                     })
                     .catch(function() {
-                        results.innerHTML = '<div class="text-warning">Search failed. Please try again.</div>';
+                        results.innerHTML = '<div class="text-warning">' + escapeHtml(labels.error) + '</div>';
                     });
             }
 
@@ -79,9 +110,14 @@ if (function_exists('featured_post')) :
             });
 
             form.addEventListener('submit', function(e) {
+                clearTimeout(timer);
                 e.preventDefault();
                 var keyword = input.value.trim();
-                if (keyword.length >= minLength) { performSearch(keyword); }
+                if (keyword === '') { return; }
+                var searchUrl = (typeof scriptlog_vars !== 'undefined' && scriptlog_vars.search_url)
+                    ? scriptlog_vars.search_url
+                    : form.action;
+                window.location.href = searchUrl + (searchUrl.indexOf('?') === -1 ? '?' : '&') + 'q=' + encodeURIComponent(keyword);
             });
 
             document.addEventListener('click', function(e) {
@@ -97,48 +133,25 @@ endif;
 ?>
 
 <section class="latest-posts mt-5">
-    <h2 class="mb-4">Latest Recipes</h2>
+    <h2 class="mb-4"><?= theme_escape_html(t('blog.latest')); ?></h2>
     <div class="row">
 
 <?php
 if (function_exists('latest_posts') && function_exists('app_reading_setting')) :
     $limit = isset(app_reading_setting()['post_per_page']) ? app_reading_setting()['post_per_page'] : 6;
     $posts = latest_posts($limit, 0);
+    $partial_dir = dirname(__FILE__) . '/partials/';
 
     if ($posts) :
         foreach ($posts as $post) :
-            $post_id = isset($post['ID']) ? (int)$post['ID'] : 0;
-            $post_img = ((isset($post['media_filename'])) && ($post['media_filename'] !== "") ? theme_escape_html($post['media_filename']) : "");
-            $post_author = isset($post['user_login']) ? theme_escape_title($post['user_login']) : (isset($post['user_fullname']) ? theme_escape_title($post['user_fullname']) : "");
-            $post_title = isset($post['post_title']) ? theme_escape_title($post['post_title']) : "";
-            $post_excerpt = isset($post['post_content']) ? paragraph_l2br(theme_escape_title(paragraph_trim($post['post_content']))) : "";
-            $post_created = isset($post['modified_at']) ? theme_escape_html(make_date($post['modified_at'])) : (isset($post['created_at']) ? theme_escape_html(make_date($post['created_at'])) : "");
-            $post_categories = isset($post['topics_data']) ? $post['topics_data'] : "";
+            $post = function_exists('prepare_post_card')
+                ? prepare_post_card($post)
+                : \Scriptlog\Core\Theme\PostViewModel::fromPrepared(array());
+            $card_variant = 'home';
             ?>
-
             <div class="col-lg-4 col-md-6">
-                <div class="card">
-                    <?php if (!empty($post_img)) : ?>
-                        <a href="<?= permalinks($post_id)['post']; ?>">
-                            <?= invoke_responsive_image($post_img, 'medium', true, isset($post['post_title']) ? theme_text($post['post_title']) : '', 'card-img-top'); ?>
-                        </a>
-                    <?php else : ?>
-                        <img src="https://placehold.co/800x600/f1faee/e63946?text=TastyBites" class="card-img-top" alt="<?= $post_title; ?>">
-                    <?php endif; ?>
-                    <div class="card-body">
-                        <div class="post-meta">
-                            <span class="category-badge"><?= isset($post['topics_data']) ? format_topics($post['topics_data']) : 'Uncategorized'; ?></span>
-                            <span class="ml-2"><?= $post_created; ?> by <?= $post_author; ?></span>
-                        </div>
-                        <h5 class="card-title">
-                            <a href="<?= permalinks($post_id)['post']; ?>"><?= $post_title; ?></a>
-                        </h5>
-                        <p class="card-text"><?= $post_excerpt; ?></p>
-                        <a href="<?= permalinks($post_id)['post']; ?>" class="btn btn-outline-primary" aria-label="Read more about <?= $post_title; ?>">Read More</a>
-                    </div>
-                </div>
+                <?php include $partial_dir . 'card.php'; ?>
             </div>
-
             <?php
         endforeach;
     else :
