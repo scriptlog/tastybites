@@ -16,7 +16,10 @@
 defined('SCRIPTLOG') || die('Direct access not permitted');
 
 /**
- * total_comment() - Get total approved comments for post
+ * Get the number of approved comments for a post.
+ *
+ * @param int $id Post identifier.
+ * @return array<string, int> Comment count keyed by total.
  */
 if (!function_exists('total_comment')) {
     function total_comment($id)
@@ -36,7 +39,9 @@ if (!function_exists('total_comment')) {
 }
 
 /**
- * block_csrf() - Generate CSRF token for comment form
+ * Generate the CSRF token used by the comment form.
+ *
+ * @return string Generated token, or an empty string when unavailable.
  */
 if (!function_exists('block_csrf')) {
     function block_csrf()
@@ -46,15 +51,17 @@ if (!function_exists('block_csrf')) {
 }
 
 /**
- * render_comments_section() - Render comments section HTML
+ * Render the shared comments partial as a string.
  *
- * Captures the shared partials/comments.php markup so single.php keeps a
- * string-returning API while the partial remains the single source of truth.
+ * @param int $postId Post identifier.
+ * @param int $offset Comment offset for pagination.
+ * @return string Rendered comments markup.
  */
 if (!function_exists('render_comments_section')) {
     function render_comments_section(int $postId, int $offset = 0): string
     {
-        $totalRecords = isset(total_comment($postId)['total']) ? (int) total_comment($postId)['total'] : 0;
+        $commentCount = total_comment($postId);
+        $totalRecords = isset($commentCount['total']) ? (int)$commentCount['total'] : 0;
         $commentLimit = isset(app_reading_setting()['comment_per_post']) ? (int) app_reading_setting()['comment_per_post'] : 3;
 
         $post_id = $postId;
