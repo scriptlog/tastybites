@@ -15,7 +15,9 @@
 defined('SCRIPTLOG') || die('Direct access not permitted');
 
 /**
- * initialize_page()
+ * Create a PageModel when available.
+ *
+ * @return PageModel|string Page model, or an empty string when unavailable.
  */
 if (!function_exists('initialize_page')) {
     function initialize_page()
@@ -25,7 +27,9 @@ if (!function_exists('initialize_page')) {
 }
 
 /**
- * initialize_post()
+ * Create a PostModel when available.
+ *
+ * @return PostModel|string Post model, or an empty string when unavailable.
  */
 if (!function_exists('initialize_post')) {
     function initialize_post()
@@ -35,7 +39,9 @@ if (!function_exists('initialize_post')) {
 }
 
 /**
- * initialize_comment()
+ * Create a CommentModel when available.
+ *
+ * @return CommentModel|string Comment model, or an empty string when unavailable.
  */
 if (!function_exists('initialize_comment')) {
     function initialize_comment()
@@ -45,7 +51,9 @@ if (!function_exists('initialize_comment')) {
 }
 
 /**
- * initialize_archive()
+ * Create an ArchivesModel when available.
+ *
+ * @return ArchivesModel|string Archive model, or an empty string when unavailable.
  */
 if (!function_exists('initialize_archive')) {
     function initialize_archive()
@@ -55,7 +63,9 @@ if (!function_exists('initialize_archive')) {
 }
 
 /**
- * initialize_topic()
+ * Create a TopicModel when available.
+ *
+ * @return TopicModel|string Topic model, or an empty string when unavailable.
  */
 if (!function_exists('initialize_topic')) {
     function initialize_topic()
@@ -65,7 +75,9 @@ if (!function_exists('initialize_topic')) {
 }
 
 /**
- * initialize_tag()
+ * Create a TagModel when available.
+ *
+ * @return TagModel|string Tag model, or an empty string when unavailable.
  */
 if (!function_exists('initialize_tag')) {
     function initialize_tag()
@@ -75,7 +87,9 @@ if (!function_exists('initialize_tag')) {
 }
 
 /**
- * initialize_gallery()
+ * Create a GalleryModel when available.
+ *
+ * @return GalleryModel|string Gallery model, or an empty string when unavailable.
  */
 if (!function_exists('initialize_gallery')) {
     function initialize_gallery()
@@ -85,7 +99,9 @@ if (!function_exists('initialize_gallery')) {
 }
 
 /**
- * featured_post() - Get random headline posts
+ * Get random featured posts for the hero area.
+ *
+ * @return iterable<mixed> Featured post rows.
  */
 if (!function_exists('featured_post')) {
     function featured_post()
@@ -96,7 +112,9 @@ if (!function_exists('featured_post')) {
 }
 
 /**
- * sticky_page() - Get random sticky page
+ * Get a random sticky page.
+ *
+ * @return iterable<mixed> Sticky page rows.
  */
 if (!function_exists('sticky_page')) {
     function sticky_page()
@@ -107,7 +125,11 @@ if (!function_exists('sticky_page')) {
 }
 
 /**
- * random_posts() - Get random posts
+ * Get a range of random posts.
+ *
+ * @param int $start Start offset.
+ * @param int $end End offset.
+ * @return iterable<mixed> Random post rows.
  */
 if (!function_exists('random_posts')) {
     function random_posts($start, $end)
@@ -118,13 +140,111 @@ if (!function_exists('random_posts')) {
 }
 
 /**
- * latest_posts() - Get latest posts
+ * Get the latest published posts.
+ *
+ * @param int $limit Maximum number of posts.
+ * @param string|null $position Optional widget position.
+ * @return iterable<mixed> Latest post rows.
  */
 if (!function_exists('latest_posts')) {
     function latest_posts($limit, $position = null)
     {
         $latest_posts = class_exists('FrontContentModel') ? FrontContentModel::frontLatestPosts($limit, initialize_post(), $position) : "";
         return is_iterable($latest_posts) ? $latest_posts : array();
+    }
+}
+
+/**
+ * Normalize sidebar aggregates into a display-ready SidebarViewModel.
+ *
+ * Latest posts, categories, archives and tags are gathered once through the
+ * existing theme helpers, escaped at this boundary, and handed to the shared
+ * ViewModel factory. Sidebar templates therefore render prepared values only
+ * and do not repeat database lookups or permalink() calls per item.
+ *
+ * @return \Scriptlog\Core\Theme\SidebarViewModel Prepared sidebar data.
+ */
+if (!function_exists('prepare_sidebar')) {
+    function prepare_sidebar(): \Scriptlog\Core\Theme\SidebarViewModel
+    {
+        $latest = array();
+
+        if (function_exists('latest_posts')) {
+            $posts = latest_posts(5, 'sidebar');
+            $items = (isset($posts['sidebarPosts']) && is_array($posts['sidebarPosts']))
+                ? $posts['sidebarPosts']
+                : array();
+
+            foreach ($items as $latest_post) {
+                $post_id = isset($latest_post['ID']) ? abs((int)$latest_post['ID']) : 0;
+                $author = (isset($latest_post['user_fullname']) && $latest_post['user_fullname'] !== '')
+                    ? theme_escape_title($latest_post['user_fullname'])
+                    : ((isset($latest_post['user_login']) && $latest_post['user_login'] !== '')
+                        ? theme_escape_title($latest_post['user_login'])
+                        : '');
+
+                if (isset($latest_post['total_comments']) && is_numeric($latest_post['total_comments'])) {
+                    $comments = (string)(int)$latest_post['total_comments'];
+                } elseif ($post_id > 0 && function_exists('total_comment')) {
+                    $commentCount = total_comment($post_id);
+                    $comments = isset($commentCount['total']) ? (string)(int)$commentCount['total'] : '0';
+                } else {
+                    $comments = '0';
+                }
+
+                $latest[] = \Scriptlog\Core\Theme\ThemeHelper::factory()->makePostFromPrepared(array(
+                    'id'       => (string)$post_id,
+                    'title'    => isset($latest_post['post_title']) ? theme_escape_title($latest_post['post_title']) : '',
+                    'url'      => $post_id > 0 ? theme_post_url($latest_post) : '#',
+                    'author'   => $author,
+                    'comments' => $comments,
+                ));
+            }
+        }
+
+        $categories = array();
+        if (function_exists('sidebar_topics')) {
+            foreach (sidebar_topics() as $category) {
+                $categories[] = array(
+                    'title' => isset($category['topic_title']) ? theme_escape_title($category['topic_title']) : '',
+                    'url'   => (isset($category['ID']) && (int)$category['ID'] > 0) ? theme_topic_url($category) : '#',
+                    'count' => isset($category['total_posts']) ? theme_escape_html((string)$category['total_posts']) : '',
+                );
+            }
+        }
+
+        $archives = array();
+        if (function_exists('retrieve_archives')) {
+            foreach (retrieve_archives() as $archive) {
+                $month = isset($archive['month_archive']) ? (string)$archive['month_archive'] : '';
+                $year = isset($archive['year_archive']) ? (string)$archive['year_archive'] : '';
+                $archives[] = array(
+                    'label' => theme_escape_html(theme_month_name($month) . ' ' . $year),
+                    'url'   => theme_archive_url($month, $year),
+                    'count' => isset($archive['total_archive']) ? theme_escape_html((string)$archive['total_archive']) : '',
+                );
+            }
+        }
+
+        $tags = array();
+        $frontService = function_exists('front_service') ? front_service() : null;
+        if ($frontService && method_exists($frontService, 'getTagLists')) {
+            foreach ($frontService->getTagLists() as $tag) {
+                $tag = (string)$tag;
+                $tags[] = array(
+                    'label' => theme_escape_html(theme_text($tag)),
+                    'url'   => theme_tag_url($tag),
+                );
+            }
+        }
+
+        return \Scriptlog\Core\Theme\ThemeHelper::factory()->makeSidebarFromPrepared(array(
+            'latest_posts'  => $latest,
+            'categories'    => $categories,
+            'archives'      => $archives,
+            'tags'          => $tags,
+            'search_action' => function_exists('theme_search_url') ? theme_search_url() : (string)app_url() . DS,
+        ));
     }
 }
 
@@ -149,7 +269,7 @@ if (!function_exists('format_topics')) {
         $links = [];
 
         foreach ($topics as $topic) {
-            $topic = trim($topic);
+            $topic = trim($topic, " \t\n\r\0\x0B");
 
             if ($topic === '') {
                 continue;
@@ -169,13 +289,10 @@ if (!function_exists('format_topics')) {
                 continue;
             }
 
-            $permalink = (function_exists('rewrite_status') && rewrite_status() === 'yes')
-            ? permalinks($slug)['cat']
-            : permalinks($id)['cat'];
+            $permalink = theme_topic_url(array('ID' => $id, 'topic_slug' => $slug));
 
-            $title_esc = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
-            $permalink_esc = htmlspecialchars($permalink, ENT_QUOTES, 'UTF-8');
-            $links[] = "<a href='{$permalink_esc}'>{$title_esc}</a>";
+            $title_esc = theme_escape_title($title);
+            $links[] = "<a href='{$permalink}'>{$title_esc}</a>";
         }
 
         return $links ? implode(' ', $links) : "";
@@ -186,29 +303,21 @@ if (!function_exists('format_topics')) {
  * retrieves_topic_simple() - Get topic links for post
  */
 if (!function_exists('retrieves_topic_simple')) {
+    /**
+     * Render active topic links for one post.
+     *
+     * Uses PostDao instead of raw theme SQL and composes URLs with
+     * theme_topic_url() so a listing of posts no longer performs one
+     * database-backed permalinks() call per topic.
+     *
+     * @param int $id Post identifier.
+     * @return string HTML anchor links, or an empty string on failure.
+     */
     function retrieves_topic_simple($id)
     {
-        $categories = array();
+        $topics = tastybites_post_topics((int)$id);
 
-        $sql = "SELECT tbl_topics.ID, tbl_topics.topic_title, tbl_topics.topic_slug
-          FROM tbl_topics, tbl_post_topic WHERE tbl_topics.ID = tbl_post_topic.topic_id
-          AND tbl_topics.topic_status = 'Y' AND tbl_post_topic.post_id = ? ";
-
-        $stmt = db_prepared_query($sql, [$id], 'i');
-
-        if ($stmt) {
-            while ($result = $stmt->fetch()) {
-                $permalinks = (function_exists('rewrite_status') && rewrite_status() === 'yes')
-                ? (permalinks($result['topic_slug'])['cat'] ?? '#')
-                : (permalinks($result['ID'])['cat'] ?? '#');
-
-                $topic_title = htmlspecialchars($result['topic_title'], ENT_QUOTES, 'UTF-8');
-
-                $categories[] = "<a href='{$permalinks}'>{$topic_title}</a>";
-            }
-        }
-
-        return implode("", $categories);
+        return tastybites_topic_links($topics);
     }
 }
 
@@ -216,28 +325,74 @@ if (!function_exists('retrieves_topic_simple')) {
  * retrieves_topic_prepared() - Get topic links with status check
  */
 if (!function_exists('retrieves_topic_prepared')) {
+    /**
+     * Render active topic links for one post (prepared-statement compatibility).
+     *
+     * Kept for backward compatibility with templates that call the legacy
+     * helper name. Both functions now share the DAO-backed implementation.
+     *
+     * @param int $id Post identifier.
+     * @return string HTML anchor links, or an empty string on failure.
+     */
     function retrieves_topic_prepared($id)
     {
-        $topics = null;
-        $sql = "SELECT tbl_topics.ID, tbl_topics.topic_title, tbl_topics.topic_slug, tbl_topics.topic_status
-          FROM tbl_topics, tbl_post_topic
-          WHERE tbl_topics.ID = tbl_post_topic.topic_id 
-          AND tbl_topics.topic_status = 'Y' 
-          AND tbl_post_topic.post_id = ? ";
-
-        $items = db_prepared_query($sql, [$id], 'i');
-
-        while ($item = $items->fetch()) {
-            $permalinks = ((function_exists('rewrite_status')) && (rewrite_status() === 'yes') ? permalinks($item['topic_slug'])['cat'] : permalinks($item['ID'])['cat']);
-            $topics[] = "<a href='" . $permalinks . "'>" . htmlspecialchars($item['topic_title'], ENT_QUOTES, 'UTF-8') . "</a>";
-        }
-
-        return implode("", $topics ?? []);
+        return retrieves_topic_simple($id);
     }
 }
 
 /**
- * sidebar_topics() - Get topics for sidebar
+ * Fetch active topics attached to a post through the DAO layer.
+ *
+ * @param int $postId Post identifier.
+ * @return array<int, array<string, mixed>> Active topic rows.
+ */
+if (!function_exists('tastybites_post_topics')) {
+    function tastybites_post_topics(int $postId): array
+    {
+        if ($postId <= 0 || !class_exists('Scriptlog\\Dao\\PostDao')) {
+            return [];
+        }
+
+        try {
+            $dao = new \Scriptlog\Dao\PostDao();
+            $topics = $dao->findActiveTopicsByPostId($postId);
+        } catch (Throwable $e) {
+            return [];
+        }
+
+        return is_array($topics) ? $topics : [];
+    }
+}
+
+/**
+ * Convert active topic rows to escaped HTML links.
+ *
+ * @param array<int, array<string, mixed>> $topics Active topic rows.
+ * @return string HTML anchor links joined without separators.
+ */
+if (!function_exists('tastybites_topic_links')) {
+    function tastybites_topic_links(array $topics): string
+    {
+        $categories = [];
+
+        foreach ($topics as $topic) {
+            $url = theme_topic_url(array(
+                'ID' => isset($topic['ID']) ? $topic['ID'] : 0,
+                'topic_slug' => isset($topic['topic_slug']) ? $topic['topic_slug'] : '',
+            ));
+
+            $title = theme_escape_title(isset($topic['topic_title']) ? $topic['topic_title'] : '');
+            $categories[] = "<a href='{$url}'>{$title}</a>";
+        }
+
+        return implode('', $categories);
+    }
+}
+
+/**
+ * Get topics for the sidebar widget.
+ *
+ * @return iterable<mixed> Topic rows.
  */
 if (!function_exists('sidebar_topics')) {
     function sidebar_topics()
@@ -248,7 +403,9 @@ if (!function_exists('sidebar_topics')) {
 }
 
 /**
- * retrieve_tags() - Get tags for sidebar
+ * Get tag links for the sidebar widget.
+ *
+ * @return string|array<int, string> Rendered tag links or tag values.
  */
 if (!function_exists('retrieve_tags')) {
     function retrieve_tags()
@@ -258,7 +415,10 @@ if (!function_exists('retrieve_tags')) {
 }
 
 /**
- * link_tag() - Generate tag links
+ * Build a tag link for a post.
+ *
+ * @param int|string $id Post identifier or tag value.
+ * @return string Rendered tag link.
  */
 if (!function_exists('link_tag')) {
     function link_tag($id)
@@ -268,7 +428,10 @@ if (!function_exists('link_tag')) {
 }
 
 /**
- * link_topic() - Generate topic link
+ * Build a topic link for a post.
+ *
+ * @param int $id Topic identifier.
+ * @return string Rendered topic link.
  */
 if (!function_exists('link_topic')) {
     function link_topic($id)
@@ -278,7 +441,9 @@ if (!function_exists('link_topic')) {
 }
 
 /**
- * retrieve_blog_posts() - Get all blog posts
+ * Get all posts for the blog listing.
+ *
+ * @return iterable<mixed> Blog post rows.
  */
 if (!function_exists('retrieve_blog_posts')) {
     function retrieve_blog_posts()
@@ -289,7 +454,10 @@ if (!function_exists('retrieve_blog_posts')) {
 }
 
 /**
- * retrieve_detail_post() - Get single post by ID
+ * Get a single post by identifier.
+ *
+ * @param int $id Post identifier.
+ * @return iterable<mixed> Matching post rows.
  */
 if (!function_exists('retrieve_detail_post')) {
     function retrieve_detail_post($id)
@@ -300,7 +468,10 @@ if (!function_exists('retrieve_detail_post')) {
 }
 
 /**
- * posts_by_archive() - Get posts by archive
+ * Get posts for a monthly archive.
+ *
+ * @param array<string, mixed> $values Archive month and year values.
+ * @return iterable<mixed> Archive post rows.
  */
 if (!function_exists('posts_by_archive')) {
     function posts_by_archive(array $values)
@@ -311,7 +482,9 @@ if (!function_exists('posts_by_archive')) {
 }
 
 /**
- * archive_index() - Get all archives for index
+ * Get the archive index rows.
+ *
+ * @return iterable<mixed> Archive rows.
  */
 if (!function_exists('archive_index')) {
     function archive_index()
@@ -322,7 +495,10 @@ if (!function_exists('archive_index')) {
 }
 
 /**
- * posts_by_tag() - Get posts by tag
+ * Get posts for a tag archive.
+ *
+ * @param string $tag Tag slug.
+ * @return iterable<mixed> Tagged post rows.
  */
 if (!function_exists('posts_by_tag')) {
     function posts_by_tag($tag)
@@ -333,7 +509,10 @@ if (!function_exists('posts_by_tag')) {
 }
 
 /**
- * searching_by_tag() - Full-text tag search
+ * Search posts by tag through the frontend service.
+ *
+ * @param string $tag Tag value.
+ * @return iterable<mixed> Matching post rows.
  */
 if (!function_exists('searching_by_tag')) {
     function searching_by_tag($tag)
@@ -345,20 +524,290 @@ if (!function_exists('searching_by_tag')) {
 }
 
 /**
- * posts_by_category() - Get posts by category
+ * Get posts and pagination for a category archive.
+ *
+ * @param int $topicId Topic identifier.
+ * @return array<string, mixed> Entries and pagination payload.
  */
 if (!function_exists('posts_by_category')) {
     function posts_by_category($topicId)
     {
-        $entries = FrontContentModel::frontPostsByTopic($topicId, initialize_topic())['entries'];
-        $pagination = FrontContentModel::frontPostsByTopic($topicId, initialize_topic())['pagination'];
+        $result = class_exists('FrontContentModel')
+            ? FrontContentModel::frontPostsByTopic($topicId, initialize_topic())
+            : array();
+        $entries = isset($result['entries']) ? $result['entries'] : array();
+        $pagination = isset($result['pagination']) ? $result['pagination'] : "";
 
         return is_iterable($entries) ? array('entries' => $entries, 'pagination' => $pagination) : array();
     }
 }
 
 /**
- * retrieve_archives() - Get archives for sidebar
+ * Build a permalink-aware post URL from an already-prepared post row.
+ *
+ * This replaces a per-card permalinks() lookup. The slug is taken from the
+ * prepared row, so list templates do not trigger an extra database query per
+ * card. The result is escaped once at this boundary.
+ *
+ * @param array<string, mixed> $row Prepared post row containing ID + post_slug.
+ * @return string Escaped absolute post URL, or "#" when the ID is unusable.
+ */
+if (!function_exists('theme_post_url')) {
+    function theme_post_url(array $row): string
+    {
+        static $base = null;
+        static $rewrite = null;
+
+        if (isset($row['url']) && $row['url'] !== '') {
+            return theme_escape_html((string)$row['url']);
+        }
+
+        $id = isset($row['ID']) ? (int)$row['ID'] : 0;
+
+        if ($id <= 0) {
+            return "#";
+        }
+
+        if ($base === null) {
+            $base = (string)app_url();
+            $rewrite = (function_exists('is_permalink_enabled') && is_permalink_enabled() === 'yes');
+        }
+
+        if ($rewrite) {
+            $slug = isset($row['post_slug']) ? (string)$row['post_slug'] : '';
+            $url = $base . DS . 'post' . DS . $id . ($slug !== '' ? DS . $slug : '');
+        } else {
+            $url = $base . DS . '?p=' . $id;
+        }
+
+        return theme_escape_html($url);
+    }
+}
+
+/**
+ * Build a permalink-aware static page URL from a prepared row.
+ *
+ * @param array<string, mixed> $row Prepared page row (ID, post_slug).
+ * @return string Escaped absolute page URL, or "#" when no usable ID.
+ */
+if (!function_exists('theme_page_url')) {
+    function theme_page_url(array $row): string
+    {
+        static $base = null;
+        static $rewrite = null;
+
+        $id = isset($row['ID']) ? (int)$row['ID'] : 0;
+
+        if ($id <= 0) {
+            return "#";
+        }
+
+        if ($base === null) {
+            $base = (string)app_url();
+            $rewrite = (function_exists('is_permalink_enabled') && is_permalink_enabled() === 'yes');
+        }
+
+        if ($rewrite) {
+            $slug = isset($row['post_slug']) ? (string)$row['post_slug'] : '';
+            $url = $base . DS . 'page' . DS . ($slug !== '' ? $slug : $id);
+        } else {
+            $url = $base . DS . '?pg=' . $id;
+        }
+
+        return theme_escape_html($url);
+    }
+}
+
+/**
+ * Build a permalink-aware category URL from a prepared topic row.
+ *
+ * @param array<string, mixed> $row Prepared topic row (ID, topic_slug).
+ * @return string Escaped absolute category URL, or "#" when no usable ID.
+ */
+if (!function_exists('theme_topic_url')) {
+    function theme_topic_url(array $row): string
+    {
+        static $base = null;
+        static $rewrite = null;
+
+        $id = isset($row['ID']) ? (int)$row['ID'] : 0;
+
+        if ($id <= 0) {
+            return "#";
+        }
+
+        if ($base === null) {
+            $base = (string)app_url();
+            $rewrite = (function_exists('is_permalink_enabled') && is_permalink_enabled() === 'yes');
+        }
+
+        if ($rewrite) {
+            $slug = isset($row['topic_slug']) ? (string)$row['topic_slug'] : '';
+            $url = $base . DS . 'category' . DS . ($slug !== '' ? $slug : $id);
+        } else {
+            $url = $base . DS . '?cat=' . $id;
+        }
+
+        return theme_escape_html($url);
+    }
+}
+
+/**
+ * Build a permalink-aware tag archive URL.
+ *
+ * @param string $tag Raw tag value (display form).
+ * @return string Escaped absolute tag URL.
+ */
+if (!function_exists('theme_tag_url')) {
+    function theme_tag_url(string $tag): string
+    {
+        static $base = null;
+        static $rewrite = null;
+
+        if ($base === null) {
+            $base = (string)app_url();
+            $rewrite = (function_exists('is_permalink_enabled') && is_permalink_enabled() === 'yes');
+        }
+
+        $encoded_tag = rawurlencode($tag);
+        $url = $rewrite
+            ? $base . DS . 'tag' . DS . $encoded_tag
+            : $base . DS . '?tag=' . $encoded_tag;
+
+        return theme_escape_html($url);
+    }
+}
+
+/**
+ * Build a permalink-aware monthly archive URL.
+ *
+ * @param string $month Two-digit month number.
+ * @param string $year Four-digit year.
+ * @return string Escaped absolute archive URL.
+ */
+if (!function_exists('theme_archive_url')) {
+    function theme_archive_url(string $month, string $year): string
+    {
+        static $base = null;
+        static $rewrite = null;
+
+        if ($base === null) {
+            $base = (string)app_url();
+            $rewrite = (function_exists('is_permalink_enabled') && is_permalink_enabled() === 'yes');
+        }
+
+        $url = $rewrite
+            ? $base . DS . 'archive' . DS . $month . DS . $year
+            : $base . DS . '?m=' . $year . $month;
+
+        return theme_escape_html($url);
+    }
+}
+
+/**
+ * Translate a two-digit month number to its English name.
+ *
+ * @param string $month Month number (01-12).
+ * @return string Month name, or the original value when it is invalid.
+ */
+if (!function_exists('theme_month_name')) {
+    function theme_month_name(string $month): string
+    {
+        $dateTime = DateTime::createFromFormat('!m', $month);
+
+        return $dateTime instanceof DateTime ? $dateTime->format('F') : $month;
+    }
+}
+
+/**
+ * Build the frontend search-page URL for the active permalink setting.
+ *
+ * With SEO permalinks enabled the search page is /search; with query-string
+ * routing the app root handles ?q=. The value is returned raw so each caller
+ * can escape it in its own output context.
+ *
+ * @return string Absolute search URL (unescaped).
+ */
+if (!function_exists('theme_search_url')) {
+    function theme_search_url(): string
+    {
+        static $url = null;
+
+        if ($url === null) {
+            $base = (string)app_url();
+            $url = (function_exists('is_permalink_enabled') && is_permalink_enabled() === 'yes')
+                ? $base . DS . 'search'
+                : $base . DS;
+        }
+
+        return $url;
+    }
+}
+
+/**
+ * Normalize a raw post row into an already-escaped PostViewModel for cards.
+ *
+ * Escaping happens exactly once here: plain text uses theme_escape_title()
+ * (TastyBites stores some titles with entities), while excerpts are sanitized
+ * with paragraph_trim()/safe_html() and printed as trusted HTML by the card
+ * partial. Decoding already-sanitized excerpts would undo their escaping, so
+ * they are deliberately not passed through theme_escape_title().
+ *
+ * @param array<string, mixed> $entry Raw post row from a listing helper.
+ * @return \Scriptlog\Core\Theme\PostViewModel Prepared, display-ready card data.
+ */
+if (!function_exists('prepare_post_card')) {
+    function prepare_post_card(array $entry): \Scriptlog\Core\Theme\PostViewModel
+    {
+        $id = isset($entry['ID']) ? (int)$entry['ID'] : 0;
+        $title = isset($entry['post_title']) ? theme_escape_title($entry['post_title']) : '';
+        $image = (isset($entry['media_filename']) && $entry['media_filename'] !== '')
+            ? theme_escape_html($entry['media_filename'])
+            : '';
+        $caption = (isset($entry['media_caption']) && $entry['media_caption'] !== '')
+            ? theme_escape_title($entry['media_caption'])
+            : $title;
+        $content = (isset($entry['post_content']) && $entry['post_content'] !== '')
+            ? paragraph_l2br(safe_html(paragraph_trim($entry['post_content'])))
+            : '';
+        $created = isset($entry['created_at']) ? $entry['created_at'] : '';
+        $modified = isset($entry['modified_at']) ? $entry['modified_at'] : $created;
+        $date = ($modified !== '') ? theme_escape_html(make_date($modified)) : theme_escape_html(make_date($created));
+        $author = (isset($entry['user_fullname']) && $entry['user_fullname'] !== '')
+            ? theme_escape_title($entry['user_fullname'])
+            : (isset($entry['user_login']) ? theme_escape_title($entry['user_login']) : '');
+        if (isset($entry['total_comments']) && is_numeric($entry['total_comments'])) {
+            $comments = (int)$entry['total_comments'];
+        } elseif ($id > 0 && function_exists('total_comment')) {
+            $commentCount = total_comment($id);
+            $comments = isset($commentCount['total']) ? (int)$commentCount['total'] : 0;
+        } else {
+            $comments = 0;
+        }
+        $topics = (isset($entry['topics_data']) && $entry['topics_data'] !== '')
+            ? format_topics($entry['topics_data'])
+            : '';
+        $url = theme_post_url($entry);
+
+        return \Scriptlog\Core\Theme\ThemeHelper::factory()->makePostFromPrepared(array(
+            'id'            => (string)$id,
+            'title'         => $title,
+            'url'           => $url,
+            'content'       => $content,
+            'media'         => $image,
+            'media_caption' => $caption,
+            'date'          => $date,
+            'author'        => $author,
+            'comments'      => (string)$comments,
+            'topics'        => $topics,
+        ));
+    }
+}
+
+/**
+ * Get archives for the sidebar widget.
+ *
+ * @return iterable<mixed> Archive rows.
  */
 if (!function_exists('retrieve_archives')) {
     function retrieve_archives()
@@ -369,7 +818,11 @@ if (!function_exists('retrieve_archives')) {
 }
 
 /**
- * retrieve_page() - Get page by ID or slug
+ * Get a page by identifier or slug.
+ *
+ * @param int|string $arg Page identifier or slug.
+ * @param string $rewrite Permalink mode ("yes" or "no").
+ * @return iterable<mixed> Matching page rows.
  */
 if (!function_exists('retrieve_page')) {
     function retrieve_page($arg, $rewrite)
@@ -385,12 +838,14 @@ if (!function_exists('retrieve_page')) {
 }
 
 /**
- * nothing_found() - Display "no posts" message
+ * Render the empty-blog guidance alert.
+ *
+ * @return string Alert markup.
  */
 if (!function_exists('nothing_found')) {
     function nothing_found()
     {
-        $site_url = function_exists('app_url') ? app_url() . "/admin/login.php" : "";
+        $site_url = function_exists('app_url') ? theme_escape_html(app_url() . "/admin/login.php") : "#";
 
         return <<<_NOTHING_FOUND
 <div class="alert alert-warning" role="alert">
@@ -404,7 +859,10 @@ _NOTHING_FOUND;
 }
 
 /**
- * previous_post() - Get previous post link
+ * Build the previous-post navigation link.
+ *
+ * @param int $id Current post identifier.
+ * @return string|null Rendered link, or null when no previous post exists.
  */
 if (!function_exists('previous_post')) {
     function previous_post($id)
@@ -419,7 +877,7 @@ if (!function_exists('previous_post')) {
         $row = $postDao->findAdjacentPost((int)$id, 'previous');
 
         if (!empty($row)) {
-            $html .= '<a href="' . permalinks($row['ID'])['post'] . '" class="prev-post text-left d-flex align-items-center">';
+            $html .= '<a href="' . theme_post_url($row) . '" class="prev-post text-left d-flex align-items-center">';
             $html .= '<div class="icon prev"><i class="fa fa-angle-left" aria-hidden="true"></i></div>';
             $html .= '<div class="text"><strong class="text-primary">Previous Post </strong>';
             $html .= '<h6>' . theme_escape_html($row['post_title']) . '</h6>';
@@ -432,7 +890,10 @@ if (!function_exists('previous_post')) {
 }
 
 /**
- * next_post() - Get next post link
+ * Build the next-post navigation link.
+ *
+ * @param int $id Current post identifier.
+ * @return string|null Rendered link, or null when no next post exists.
  */
 if (!function_exists('next_post')) {
     function next_post($id)
@@ -447,7 +908,7 @@ if (!function_exists('next_post')) {
         $row = $postDao->findAdjacentPost((int)$id, 'next');
 
         if (!empty($row)) {
-            $html .= '<a href="' . permalinks($row['ID'])['post'] . '"  class="next-post text-right d-flex align-items-center justify-content-end">';
+            $html .= '<a href="' . theme_post_url($row) . '" class="next-post text-right d-flex align-items-center justify-content-end">';
             $html .= '<div class="text"><strong class="text-primary">Next Post </strong>';
             $html .= '<h6>' . theme_escape_html($row['post_title']) . '</h6>';
             $html .= '</div>';
@@ -460,7 +921,10 @@ if (!function_exists('next_post')) {
 }
 
 /**
- * make_date() - Format date for display
+ * Format a stored timestamp for display.
+ *
+ * @param string $timestamp Stored date value.
+ * @return string Formatted date, or an empty string.
  */
 if (!function_exists('make_date')) {
     function make_date(string $timestamp): string
@@ -469,19 +933,6 @@ if (!function_exists('make_date')) {
             return '';
         }
         return date('F j, Y', strtotime($timestamp));
-    }
-}
-
-/**
- * htmlout() - Escape HTML output
- *
- * Temporary compatibility shim kept during the template migration to
- * theme_escape_html(); removed once no template calls it remain.
- */
-if (!function_exists('htmlout')) {
-    function htmlout(string $string): string
-    {
-        return htmlspecialchars($string, ENT_QUOTES, 'UTF-8');
     }
 }
 
