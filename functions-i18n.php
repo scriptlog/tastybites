@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Blog Theme i18n Helpers
+ * Tastybites Theme i18n Helpers
  *
  * Internationalization and locale helpers for the Bootstrap Blog theme.
  * Extracted from the monolithic functions.php (Phase 5 remediation).
@@ -14,7 +14,11 @@
 defined('SCRIPTLOG') || die('Direct access not permitted');
 
 /**
- * t() - Translation function for frontend
+ * Translate a frontend key using the active locale.
+ *
+ * @param string $key Dot-notation translation key.
+ * @param array<string, mixed> $params Placeholder replacements.
+ * @return string Translated string, or the key when no translation exists.
  */
 if (!function_exists('t')) {
     function t(string $key, array $params = []): string
@@ -47,7 +51,9 @@ if (!function_exists('t')) {
 }
 
 /**
- * detect_browser_locale() - Detect browser locale
+ * Detect the active locale from session, cookie, or Accept-Language header.
+ *
+ * @return string Supported locale code.
  */
 if (!function_exists('detect_browser_locale')) {
     function detect_browser_locale(): string
@@ -66,7 +72,7 @@ if (!function_exists('detect_browser_locale')) {
         if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE'])) {
             $languages = explode(',', $_SERVER['HTTP_ACCEPT_LANGUAGE']);
             foreach ($languages as $lang) {
-                $parts = explode(';', trim($lang));
+                $parts = explode(';', trim($lang, " \t\n\r\0\x0B"));
                 $code = explode('-', $parts[0])[0];
                 if (in_array($code, $available)) {
                     return $code;
@@ -79,7 +85,10 @@ if (!function_exists('detect_browser_locale')) {
 }
 
 /**
- * load_theme_translations() - Load translations from JSON file
+ * Load and cache a theme translation catalog.
+ *
+ * @param string $locale Locale code.
+ * @return array<string, string> Translation key/value pairs.
  */
 if (!function_exists('load_theme_translations')) {
     function load_theme_translations(string $locale): array
@@ -105,7 +114,9 @@ if (!function_exists('load_theme_translations')) {
 }
 
 /**
- * reset_i18n_cache() - Reset translation cache
+ * Reset the static translation cache.
+ *
+ * @return void No return value.
  */
 if (!function_exists('reset_i18n_cache')) {
     function reset_i18n_cache(): void
@@ -115,7 +126,11 @@ if (!function_exists('reset_i18n_cache')) {
 }
 
 /**
- * locale_url() - Get URL with locale prefix
+ * Apply a locale prefix to a path when configured.
+ *
+ * @param string $path Path to prefix.
+ * @param string|null $locale Target locale, or null for the current locale.
+ * @return string Locale-aware path.
  */
 if (!function_exists('locale_url')) {
     function locale_url(string $path = '', ?string $locale = null): string
@@ -152,7 +167,9 @@ if (!function_exists('locale_url')) {
 }
 
 /**
- * is_locale_prefix_enabled() - Check if locale prefix should be added
+ * Check whether locale prefixes are enabled.
+ *
+ * @return bool True when locale prefixes should be emitted.
  */
 if (!function_exists('is_locale_prefix_enabled')) {
     function is_locale_prefix_enabled(): bool
@@ -172,7 +189,9 @@ if (!function_exists('is_locale_prefix_enabled')) {
 }
 
 /**
- * get_default_locale() - Get the default locale
+ * Get the configured default locale.
+ *
+ * @return string Default locale code.
  */
 if (!function_exists('get_default_locale')) {
     function get_default_locale(): string
@@ -187,7 +206,9 @@ if (!function_exists('get_default_locale')) {
 }
 
 /**
- * get_locale() - Get current locale
+ * Get the current frontend locale.
+ *
+ * @return string Active locale code.
  */
 if (!function_exists('get_locale')) {
     function get_locale(): string
@@ -202,7 +223,9 @@ if (!function_exists('get_locale')) {
 }
 
 /**
- * available_locales() - Get available locales
+ * Get the supported frontend locales.
+ *
+ * @return array<int, string> Supported locale codes.
  */
 if (!function_exists('available_locales')) {
     function available_locales(): array
@@ -217,7 +240,9 @@ if (!function_exists('available_locales')) {
 }
 
 /**
- * is_rtl() - Check if current locale is RTL
+ * Check whether the current locale uses right-to-left text.
+ *
+ * @return bool True for RTL locales.
  */
 if (!function_exists('is_rtl')) {
     function is_rtl(): bool
@@ -232,7 +257,9 @@ if (!function_exists('is_rtl')) {
 }
 
 /**
- * get_html_dir() - Get HTML dir attribute
+ * Get the HTML direction attribute for the current locale.
+ *
+ * @return string Either "rtl" or "ltr".
  */
 if (!function_exists('get_html_dir')) {
     function get_html_dir(): string
@@ -242,7 +269,11 @@ if (!function_exists('get_html_dir')) {
 }
 
 /**
- * get_language_name() - Get human-readable language name
+ * Get a human-readable language name.
+ *
+ * @param string $locale Locale code.
+ * @param bool $native Return the native name instead of the English name.
+ * @return string Display name for the locale.
  */
 if (!function_exists('get_language_name')) {
     function get_language_name(string $locale, bool $native = true): string
@@ -263,7 +294,9 @@ if (!function_exists('get_language_name')) {
 }
 
 /**
- * get_all_language_names() - Get all available language names
+ * Get display names for every supported locale.
+ *
+ * @return array<string, array<string, string>> Locale names keyed by locale code.
  */
 if (!function_exists('get_all_language_names')) {
     function get_all_language_names(): array
@@ -284,7 +317,10 @@ if (!function_exists('get_all_language_names')) {
 }
 
 /**
- * language_switcher() - Generate language switcher HTML
+ * Render the locale switcher markup.
+ *
+ * @param array<string, mixed> $args Rendering options.
+ * @return string Switcher HTML, or an empty string with one locale.
  */
 if (!function_exists('language_switcher')) {
     function language_switcher(array $args = []): string
