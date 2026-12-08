@@ -9,6 +9,13 @@ defined('SCRIPTLOG') || die('Direct access not permitted');
 $featured_hero_img = "";
 $featured_hero_title = "";
 
+// Site name for the welcome message - never hardcode the software name here.
+// Explicit trim() characters keep the pre-8.6 behaviour (PHP 8.6 also strips \f).
+$site_name = function_exists('app_sitename') ? trim((string)app_sitename(), " \n\r\t\v\x00") : "";
+if ($site_name === "") {
+    $site_name = "TastyBites";
+}
+
 if (function_exists('featured_post')) :
     foreach (featured_post() as $hero_headline) {
         $featured_hero_id = isset($hero_headline['ID']) ? (int)$hero_headline['ID'] : "";
@@ -24,7 +31,7 @@ if (function_exists('featured_post')) :
         <?php if (isset($featured_hero_title) && $featured_hero_title !== '') : ?>
             <h1><?= $featured_hero_title; ?></h1>
         <?php else : ?>
-            <h1><?= theme_escape_html(t('home.intro.welcome')); ?></h1>
+            <h1><?= theme_escape_html(t('home.intro.welcome', array('sitename' => $site_name))); ?></h1>
         <?php endif; ?>
         <p><?= theme_escape_html(t('home.intro.description')); ?></p>
         <form action="<?= theme_escape_html(theme_search_url()); ?>" method="GET" role="search" class="hero-search-form mt-4" id="hero-search-form">
