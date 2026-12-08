@@ -3,9 +3,11 @@ defined('SCRIPTLOG') || die('Direct access not permitted');
 
 $retrieve_page = function_exists('rewrite_status') && rewrite_status() == 'yes' ? retrieve_page(request_path()->param1, 'yes') : retrieve_page(HandleRequest::isQueryStringRequested()['value'], 'no');
 
-$page_img = isset($retrieve_page['media_filename']) ? theme_escape_html($retrieve_page['media_filename']) : "";
-$page_id = isset($retrieve_page['ID']) ? (int)$retrieve_page['ID'] : "";
-$page_title = isset($retrieve_page['post_title']) ? theme_escape_title($retrieve_page['post_title']) : "";
+$page_img = isset($retrieve_page['media_filename']) ? theme_escape_html($retrieve_page['media_filename']) : '';
+$page_id = isset($retrieve_page['ID']) ? (int)$retrieve_page['ID'] : 0;
+$page_title = isset($retrieve_page['post_title']) ? theme_escape_title($retrieve_page['post_title']) : '';
+$page_author = '';
+$page_created = '';
 
 if (isset($retrieve_page['user_fullname']) && $retrieve_page['user_fullname'] !== '') {
     $page_author = theme_escape_title($retrieve_page['user_fullname']);
@@ -13,8 +15,11 @@ if (isset($retrieve_page['user_fullname']) && $retrieve_page['user_fullname'] !=
     $page_author = theme_escape_title($retrieve_page['user_login']);
 }
 
-$img_alt = isset($retrieve_page['media_caption']) ? theme_text($retrieve_page['media_caption']) : "";
-$page_content = isset($retrieve_page['post_content']) ? html_entity_decode(htmLawed(html($retrieve_page['post_content'])), ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401) : "";
+$img_alt = isset($retrieve_page['media_caption']) ? theme_text($retrieve_page['media_caption']) : '';
+$page_content = '';
+if (isset($retrieve_page['post_content']) && $retrieve_page['post_content'] !== '') {
+    $page_content = htmLawed(html_entity_decode($retrieve_page['post_content'], ENT_QUOTES | ENT_SUBSTITUTE, ENT_HTML401), array('safe' => 1));
+}
 
 // Content-existence validation is owned by the Dispatcher (validateContentExists).
 // When the resolved page is empty we render an empty body WITHOUT setting HTTP
@@ -53,7 +58,7 @@ if (isset($retrieve_page['post_date'])) {
                         </div>
                         <h1>
                             <?= isset($page_title) ? $page_title : ""; ?>
-                            <a href="<?= isset($page_id) ? permalinks($page_id)['page'] : "#"; ?>" title="<?= isset($page_title) ? $page_title : ""; ?>">
+                            <a href="<?= theme_page_url($retrieve_page); ?>" title="<?= $page_title; ?>">
                             <i class="fa fa-external-link" aria-hidden="true"></i></a>
                         </h1>
                         <div class="post-footer d-flex align-items-center flex-column flex-sm-row">

@@ -11,7 +11,8 @@
 if (!function_exists('render_comments_section')) {
     function render_comments_section(int $postId, int $offset = 0): string
     {
-        $totalRecords = isset(total_comment($postId)['total']) ? (int) total_comment($postId)['total'] : 0;
+        $commentCount = total_comment($postId);
+        $totalRecords = isset($commentCount['total']) ? (int)$commentCount['total'] : 0;
 
         ob_start(); ?>
 
@@ -21,8 +22,8 @@ if (!function_exists('render_comments_section')) {
             <div class="col">
                 <header class="mb-3">
                     <h3 class="h5 font-weight-bold">
-                        Post Comments
-                        <span class="badge badge-secondary"><?= htmlspecialchars($totalRecords, ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401) ?></span>
+                        <?= theme_escape_html(t('nav.comments')); ?>
+                        <span class="badge badge-secondary"><?= theme_escape_html((string)$totalRecords); ?></span>
                     </h3>
                 </header>
             </div>
@@ -33,7 +34,7 @@ if (!function_exists('render_comments_section')) {
             <div class="col-12">
                 <div id="comments" data-post-id="<?= $postId ?>"></div>
                 <div class="text-center mt-3">
-                    <button id="load-more" class="btn btn-outline-primary">Load More Comments</button>
+                    <button id="load-more" class="btn btn-outline-primary"><?= theme_escape_html(t('comments.load_more')); ?></button>
                 </div>
             </div>
         </div>

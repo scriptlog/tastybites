@@ -1,117 +1,142 @@
 <?php
+
 defined('SCRIPTLOG') || die('Direct access not permitted');
 
-$searchResults = isset($GLOBALS['search_results']) ? $GLOBALS['search_results'] : [];
-$searchKeyword = isset($GLOBALS['search_keyword']) ? theme_escape_html($GLOBALS['search_keyword']) : '';
+$searchResults = isset($GLOBALS['search_results']) && is_array($GLOBALS['search_results'])
+    ? $GLOBALS['search_results']
+    : array();
+$searchKeywordRaw = isset($GLOBALS['search_keyword'])
+    ? (string)$GLOBALS['search_keyword']
+    : '';
+$searchKeyword = theme_escape_html($searchKeywordRaw);
+$searchPagination = isset($GLOBALS['search_pagination']) && is_array($GLOBALS['search_pagination'])
+    ? $GLOBALS['search_pagination']
+    : array();
+$searchRateLimited = isset($GLOBALS['search_rate_limited']) && (bool)$GLOBALS['search_rate_limited'];
+$hasError = array_key_exists('error', $searchResults);
 
-$results = isset($searchResults['results']) ? $searchResults['results'] : [];
+$results = isset($searchResults['results']) && is_array($searchResults['results'])
+    ? $searchResults['results']
+    : array();
 $totalRows = isset($searchResults['totalRows']) ? (int)$searchResults['totalRows'] : 0;
+$currentPage = isset($searchPagination['page']) ? (int)$searchPagination['page'] : 1;
+$totalPages = isset($searchPagination['totalPages']) ? (int)$searchPagination['totalPages'] : 0;
+$paginationHtml = isset($searchPagination['html']) ? (string)$searchPagination['html'] : '';
+$searchAction = function_exists('theme_search_url') ? theme_search_url() : (string)app_url() . DS;
 ?>
-<div class="container mt-5">
-    <div id="content">
-        <div class="row">
-            <div class="col-lg-8">
 
-                <div class="archive-header mb-5">
-                    <h1><?= t('search.title', ['keyword' => $searchKeyword]); ?></h1>
-                    <?php if (!empty($searchKeyword)) : ?>
-                        <p class="text-muted">
+<div class="container mt-5">
+    <div class="row">
+        <div class="posts-listing col-lg-8">
+
+            <!-- A real GET form keeps search usable without JavaScript. -->
+            <section class="page-search mb-4" aria-labelledby="page-search-heading">
+                <h2 id="page-search-heading" class="sr-only"><?= theme_escape_html(t('search.title', array('keyword' => $searchKeywordRaw))); ?></h2>
+                <form action="<?= theme_escape_html($searchAction); ?>" method="get" role="search" class="form-inline search-page-form">
+                    <label for="search-page-input" class="sr-only"><?= theme_escape_html(t('search.form.label')); ?></label>
+                    <input type="search" id="search-page-input" name="q" class="form-control form-control-lg mr-2"
+                           value="<?= $searchKeyword; ?>"
+                           placeholder="<?= theme_escape_html(t('search.form.placeholder')); ?>"
+                           autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100"
+                           aria-describedby="page-search-hint">
+                    <button type="submit" class="btn btn-primary btn-lg"><?= theme_escape_html(t('search.form.submit')); ?></button>
+                    <p id="page-search-hint" class="sr-only"><?= theme_escape_html(t('search.form.hint')); ?></p>
+                </form>
+            </section>
+
+            <section aria-labelledby="search-heading">
+                <header class="archive-header mb-5">
+                    <h1 id="search-heading"><?= theme_escape_html(t('search.title', array('keyword' => $searchKeywordRaw))); ?></h1>
+                    <?php if ($searchKeyword !== '') : ?>
+                        <p class="text-muted" aria-live="polite">
                             <?php if ($totalRows > 0) : ?>
-                                <?= t('search.found_results', ['count' => $totalRows, 'keyword' => $searchKeyword]); ?>
+                                <?= theme_escape_html(t('search.found_results', array('count' => $totalRows, 'keyword' => $searchKeywordRaw))); ?>
                             <?php else : ?>
-                                <?= t('search.no_results', ['keyword' => $searchKeyword]); ?>
+                                <?= theme_escape_html(t('search.no_results', array('keyword' => $searchKeywordRaw))); ?>
                             <?php endif; ?>
                         </p>
                     <?php endif; ?>
-                </div>
+                </header>
 
-                <?php if (!empty($searchKeyword) && !empty($results)) : ?>
-                    <div class="search-results-list">
+                <?php if ($searchRateLimited) : ?>
+                    <div class="alert alert-warning" role="alert">
+                        <?= theme_escape_html(t('search.rate_limited')); ?>
+                    </div>
+
+                <?php elseif ($hasError) : ?>
+                    <div class="alert alert-warning" role="alert">
+                        <?= theme_escape_html(t('search.error')); ?>
+                    </div>
+
+                <?php elseif ($searchKeyword !== '' && !empty($results)) : ?>
+                    <?php if ($totalPages > 1) : ?>
+                        <p class="text-muted text-center small" role="status">
+                            <?= theme_escape_html(t('search.page_x_of_y', array('page' => $currentPage, 'total' => $totalPages))); ?>
+                        </p>
+                    <?php endif; ?>
+
+                    <div class="search-results-list" role="list" aria-label="<?= theme_escape_html(t('search.title', array('keyword' => $searchKeywordRaw))); ?>">
                         <?php foreach ($results as $item) :
                             $itemId = isset($item->ID) ? (int)$item->ID : 0;
-                            $itemTitle = isset($item->post_title) ? theme_escape_title($item->post_title) : '';
-                            $itemType = isset($item->post_type) ? theme_escape_html($item->post_type) : 'blog';
+                            $itemTitleRaw = isset($item->post_title) ? (string)$item->post_title : '';
+                            $itemTitle = theme_escape_title($itemTitleRaw);
+                            $itemType = isset($item->post_type) ? (string)$item->post_type : 'blog';
                             $itemDate = isset($item->post_date) ? theme_escape_html(make_date($item->post_date)) : '';
-                            $itemExcerpt = isset($item->post_content) ? paragraph_l2br(theme_escape_title(paragraph_trim($item->post_content))) : '';
+                            $itemDateTime = isset($item->post_date) ? theme_escape_html((string)$item->post_date) : '';
+                            $itemExcerpt = isset($item->post_content)
+                                ? paragraph_l2br(safe_html(paragraph_trim($item->post_content)))
+                                : '';
+                            $itemSlug = isset($item->post_slug) ? (string)$item->post_slug : '';
 
                             if ($itemType === 'page') {
-                                $itemUrl = permalinks($itemId)['page'];
+                                $itemUrl = theme_page_url(array('ID' => $itemId, 'post_slug' => $itemSlug));
+                                $typeLabel = theme_escape_html(t('search.type.page'));
                             } else {
-                                $itemUrl = permalinks($itemId)['post'];
+                                $itemUrl = theme_post_url(array('ID' => $itemId, 'post_slug' => $itemSlug));
+                                $typeLabel = theme_escape_html(t('search.type.post'));
                             }
                             ?>
-                        <article class="search-result-item media mb-4 pb-4 border-bottom">
+                        <article class="search-result-item media mb-4 pb-4 border-bottom" role="listitem">
                             <div class="media-body">
-                                <h3 class="h5 mt-0">
-                                    <a href="<?= $itemUrl; ?>"><?= $itemTitle; ?></a>
-                                </h3>
+                                <h3 class="h5 mt-0"><a href="<?= $itemUrl; ?>"><?= $itemTitle; ?></a></h3>
                                 <div class="text-muted small mb-2">
-                                    <span class="badge badge-secondary"><?= ucfirst($itemType); ?></span>
-                                    <span class="ml-2"><?= $itemDate; ?></span>
+                                    <span class="badge badge-secondary"><?= $typeLabel; ?></span>
+                                    <?php if ($itemDateTime !== '') : ?>
+                                        <time datetime="<?= $itemDateTime; ?>" class="ml-2"><?= $itemDate; ?></time>
+                                    <?php endif; ?>
                                 </div>
                                 <p><?= $itemExcerpt; ?></p>
-                                <a href="<?= $itemUrl; ?>" class="btn btn-sm btn-outline-primary" aria-label="<?= t('search.read_more'); ?> about <?= $itemTitle; ?>"><?= t('search.read_more'); ?></a>
+                                <a href="<?= $itemUrl; ?>" class="btn btn-sm btn-outline-primary"
+                                   aria-label="<?= theme_escape_html(sprintf(t('search.read_more_aria'), theme_text($itemTitleRaw))); ?>">
+                                    <?= theme_escape_html(t('search.read_more')); ?>
+                                </a>
                             </div>
                         </article>
                         <?php endforeach; ?>
                     </div>
-                <?php elseif (!empty($searchKeyword)) : ?>
-                    <div class="alert alert-info">
-                        <?= t('search.try_different_keywords'); ?>
+
+                    <?php if ($paginationHtml !== '') : ?>
+                        <?= $paginationHtml; ?>
+                        <p class="text-muted text-center small" role="status">
+                            <?= theme_escape_html(t('search.page_x_of_y', array('page' => $currentPage, 'total' => $totalPages))); ?>
+                        </p>
+                    <?php endif; ?>
+
+                <?php elseif ($searchKeyword !== '') : ?>
+                    <div class="alert alert-info text-center py-5 empty-state" role="status">
+                        <h2 class="h4 text-muted"><?= theme_escape_html(t('search.no_results_title')); ?></h2>
+                        <p class="text-muted"><?= theme_escape_html(t('search.try_different_keywords')); ?></p>
                     </div>
+
                 <?php else : ?>
-                    <div class="alert alert-info">
-                        <?= t('search.enter_keyword'); ?>
+                    <div class="text-center py-5 empty-state" role="status">
+                        <h2 class="h4 text-muted"><?= theme_escape_html(t('search.enter_keyword_title')); ?></h2>
+                        <p class="text-muted"><?= theme_escape_html(t('search.enter_keyword')); ?></p>
                     </div>
                 <?php endif; ?>
-
-                <div class="mt-4 mb-5">
-                    <div class="input-group">
-                        <label for="search-page-input" class="sr-only"><?= t('sidebar.search.placeholder'); ?></label>
-                        <input type="search" id="search-page-input" class="form-control form-control-lg" placeholder="<?= t('sidebar.search.placeholder'); ?>" value="<?= $searchKeyword; ?>" minlength="2">
-                        <div class="input-group-append">
-                            <button type="button" class="btn btn-primary" id="search-page-btn"><?= t('sidebar.search.submit'); ?></button>
-                        </div>
-                    </div>
-                    <div id="search-page-results" class="mt-3" aria-live="polite"></div>
-                </div>
-
-            </div>
-            <?php include __DIR__ . '/sidebar.php'; ?>
+            </section>
         </div>
+
+        <?php include __DIR__ . '/sidebar.php'; ?>
     </div>
 </div>
-<script nonce="<?= defined('CSP_NONCE') ? theme_escape_html(CSP_NONCE) : ''; ?>">
-document.addEventListener('DOMContentLoaded', function() {
-    var input = document.getElementById('search-page-input');
-    var btn = document.getElementById('search-page-btn');
-    var resultsDiv = document.getElementById('search-page-results');
-
-    function doSearch() {
-        var keyword = input.value.trim();
-        if (keyword.length < 2) { resultsDiv.innerHTML = '<div class="alert alert-warning">Please enter at least 2 characters.</div>'; return; }
-        resultsDiv.innerHTML = '<div class="text-center"><i class="fa fa-spinner fa-spin"></i> Searching...</div>';
-        var url = (typeof scriptlog_vars !== 'undefined' ? scriptlog_vars.api_url : '<?= app_url(); ?>/api/v1') + '/search?q=' + encodeURIComponent(keyword) + '&type=all';
-        fetch(url, { headers: { 'Accept': 'application/json' } })
-            .then(function(r) { return r.json(); })
-            .then(function(response) {
-                if (response.success && response.data && response.data.results && response.data.results.length > 0) {
-                    var html = '<div class="search-result-count mb-2">Found ' + response.data.total + ' result(s)</div>';
-                    response.data.results.forEach(function(item) {
-                        var typeLabel = item.type === 'page' ? 'Page' : 'Post';
-                        html += '<article class="search-result-item media mb-4 pb-4 border-bottom"><div class="media-body"><h3 class="h5 mt-0"><a href="' + item.url + '">' + item.title + '</a></h3><div class="text-muted small mb-2"><span class="badge badge-secondary">' + typeLabel + '</span><span class="ml-2">' + (item.date || '') + '</span></div><p>' + (item.excerpt || '') + '</p><a href="' + item.url + '" class="btn btn-sm btn-outline-primary" aria-label="Read more about ' + item.title + '">Read More</a></div></article>';
-                    });
-                    resultsDiv.innerHTML = html;
-                } else {
-                    resultsDiv.innerHTML = '<div class="alert alert-info">No results found for "<strong>' + keyword + '</strong>". Please try different keywords.</div>';
-                }
-            })
-            .catch(function() {
-                resultsDiv.innerHTML = '<div class="alert alert-warning">Search failed. Please try again.</div>';
-            });
-    }
-
-    btn.addEventListener('click', doSearch);
-    input.addEventListener('keydown', function(e) { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } });
-});
-</script>

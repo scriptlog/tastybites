@@ -1,135 +1,119 @@
 <?php
+
 defined('SCRIPTLOG') || die('Direct access not permitted');
+
+$sidebar = function_exists('prepare_sidebar') ? prepare_sidebar() : null;
+$searchAction = ($sidebar !== null && $sidebar->searchAction() !== '')
+    ? $sidebar->searchAction()
+    : (function_exists('theme_search_url') ? theme_search_url() : (string)app_url() . DS);
 ?>
-
 <aside class="col-lg-4">
-  
-  <!-- Widget [Search Bar Widget]-->
-  <div class="widget search">
-    <header>
-      <h3 class="h6"><?= t('sidebar.search.title'); ?></h3>
-    </header>
-    <form action="#" class="search-form" id="ajax-search-form" role="search" aria-label="<?= t('sidebar.search.title'); ?>">
-      <div class="form-group">
-        <label for="search-keyword" class="sr-only"><?= t('sidebar.search.placeholder'); ?></label>
-        <input type="search" id="search-keyword" name="search" placeholder="<?= t('sidebar.search.placeholder'); ?>" autocomplete="off" aria-describedby="search-results">
-        <button type="submit" class="submit" aria-label="<?= t('sidebar.search.submit'); ?>"><i class="fa fa-search" aria-hidden="true"></i></button>
-      </div>
-      <div id="search-results" class="search-results" aria-live="polite" aria-atomic="true"></div>
-      <div id="search-error" class="search-error" aria-live="assertive"></div>
-      <div style="display:none" aria-hidden="true"><input type="text" name="search_verify" id="search-verify" autocomplete="off" tabindex="-1" value=""></div>
-     </form>
-  </div>
-  
-  <?php
-    $latest_posts = function_exists('latest_posts') ? latest_posts(5, 'sidebar') : "";
-    ?>
 
-  <!-- Widget [Latest Posts Widget] -->
-  <div class="widget latest-posts">
-
-    <?php
-    if ($latest_posts) :
-        ?>
-
-      <header>
-        <h3 class="h6"><?= t('sidebar.latest_posts.title'); ?></h3>
-      </header>
-
-      <div class="blog-posts">
-
-        <?php
-        foreach ((array)$latest_posts['sidebarPosts'] as $latest_post) :
-            $author = (isset($latest_post['user_login'])) ? escape_html($latest_post['user_login']) : escape_html($latest_post['user_fullname']);
-            $latest_post_id = (isset($latest_post['ID'])) ? abs((int)$latest_post['ID']) : "";
-            $total_comment = (total_comment($latest_post_id)['total'] > 0) ? total_comment($latest_post_id)['total'] : 0;
-
-            ?>
-
-          <a href="<?= isset($latest_post['ID']) ? permalinks($latest_post['ID'])['post'] : "#" ?>">
-            <div class="item d-flex align-items-center">
-              <div class="title"><strong><?= isset($latest_post['post_title']) ? escape_html($latest_post['post_title']) : ""; ?></strong>
-                <div class="d-flex align-items-center">
-                  <div class="views"><i class="fa fa-user-circle" aria-hidden="true"></i> <?= $author; ?></div>
-                  <div class="comments"><i class="fa fa-comment-o" aria-hidden="true"></i> <?= $total_comment; ?> </div>
-                </div>
-              </div>
+    <!-- Widget [Search Bar Widget] -->
+    <div class="widget search">
+        <header>
+            <h3 class="h6"><?= theme_escape_html(t('sidebar.search.title')); ?></h3>
+        </header>
+        <form action="<?= theme_escape_html($searchAction); ?>" method="get" class="search-form" id="ajax-search-form" role="search" aria-label="<?= theme_escape_html(t('sidebar.search.title')); ?>">
+            <div class="form-group search-input-group">
+                <label for="search-keyword" class="sr-only"><?= theme_escape_html(t('sidebar.search.placeholder')); ?></label>
+                <input type="search" id="search-keyword" name="q" class="form-control search-input"
+                       placeholder="<?= theme_escape_html(t('sidebar.search.placeholder')); ?>"
+                       autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="100"
+                       role="combobox" aria-autocomplete="list" aria-describedby="search-hint search-results"
+                       aria-controls="search-results" aria-expanded="false">
+                <button type="button" class="search-clear" id="search-clear" aria-label="<?= theme_escape_html(t('sidebar.search.clear')); ?>" hidden>
+                    <i class="fa fa-times" aria-hidden="true"></i>
+                </button>
+                <button type="submit" class="submit search-submit" aria-label="<?= theme_escape_html(t('sidebar.search.submit')); ?>">
+                    <i class="fa fa-search" aria-hidden="true"></i>
+                </button>
             </div>
-          </a>
+            <p class="sr-only" id="search-hint"><?= theme_escape_html(t('sidebar.search.hint')); ?></p>
+            <div id="search-results" class="search-results" role="listbox" aria-label="<?= theme_escape_html(t('sidebar.search.title')); ?>" aria-live="polite" aria-atomic="true"></div>
+            <div id="search-error" class="search-error" aria-live="assertive"></div>
+            <div class="hp-field" style="display:none" aria-hidden="true">
+                <input type="text" name="search_verify" id="search-verify" autocomplete="off" tabindex="-1" value="">
+            </div>
+        </form>
+    </div>
 
-            <?php
-        endforeach;
-        ?>
-      </div>
+    <!-- Widget [Latest Posts Widget] -->
+    <div class="widget latest-posts">
         <?php
-    endif;
-    ?>
-  </div>
-  <!-- Categories-->
-  <div class="widget categories">
-    <header>
-      <h3 class="h6"><?= t('sidebar.categories.title'); ?></h3>
-    </header>
-
-   <?php
-    if (function_exists('sidebar_topics')) :
-        foreach (sidebar_topics() as $category) :
+        $latestPosts = ($sidebar !== null) ? $sidebar->latestPosts() : array();
+        if (!empty($latestPosts)) :
             ?>
+            <header>
+                <h3 class="h6"><?= theme_escape_html(t('sidebar.latest_posts.title')); ?></h3>
+            </header>
 
-      <div class="item d-flex justify-content-between"><a href="<?= isset($category['ID']) ? permalinks($category['ID'])['cat'] : "#"; ?>"><?= isset($category['topic_title']) ? escape_html($category['topic_title']) : ""; ?></a><span><?= isset($category['total_posts']) ? $category['total_posts'] : "" ?></span></div>
+            <div class="blog-posts">
+                <?php foreach ($latestPosts as $latest_post) : ?>
+                    <a href="<?= $latest_post->url(); ?>">
+                        <div class="item d-flex align-items-center">
+                            <div class="title">
+                                <strong><?= $latest_post->title(); ?></strong>
+                                <div class="d-flex align-items-center">
+                                    <div class="views"><i class="fa fa-user-circle" aria-hidden="true"></i> <?= $latest_post->author(); ?></div>
+                                    <div class="comments"><i class="fa fa-comment-o" aria-hidden="true"></i> <?= $latest_post->comments(); ?></div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
 
+    <!-- Categories -->
+    <div class="widget categories">
+        <header>
+            <h3 class="h6"><?= theme_escape_html(t('sidebar.categories.title')); ?></h3>
+        </header>
+
+        <?php
+        $categories = ($sidebar !== null) ? $sidebar->categories() : array();
+        foreach ($categories as $category) :
+            ?>
+            <div class="item d-flex justify-content-between">
+                <a href="<?= $category['url']; ?>"><?= $category['title']; ?></a>
+                <span><?= $category['count']; ?></span>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
+    <!-- Widget [Archives Widget] -->
+    <div class="widget categories">
+        <header>
+            <h3 class="h6"><?= theme_escape_html(t('sidebar.archives.title')); ?></h3>
+        </header>
+
+        <?php
+        $archives = ($sidebar !== null) ? $sidebar->archives() : array();
+        foreach ($archives as $archive) :
+            ?>
+            <div class="item d-flex justify-content-between">
+                <a href="<?= $archive['url']; ?>" title="<?= $archive['label']; ?>"><?= $archive['label']; ?></a>
+                <span><?= $archive['count']; ?></span>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
+    <!-- Widget [Tags Cloud Widget] -->
+    <div class="widget tags">
+        <header>
+            <h3 class="h6"><?= theme_escape_html(t('sidebar.tags.title')); ?></h3>
+        </header>
+        <ul class="list-inline">
             <?php
-        endforeach;
-    endif;
-    ?>
-
-  </div>
-
-  <!-- Widget [Archives Widget]-->
-  <div class="widget categories">
-    <header>
-      <h3 class="h6"><?= t('sidebar.archives.title'); ?></h3>
-    </header>
-
-  <?php
-
-    if (function_exists('retrieve_archives')) :
-        foreach (retrieve_archives() as $archives) :
-            $month_num = isset($archives['month_archive']) ? safe_html($archives['month_archive']) : "";
-            $monthObj = class_exists('DateTime') ? DateTime::createFromFormat('!m', $month_num) : "";
-            $month_name = method_exists($monthObj, 'format') ? $monthObj->format('F') : "";
-            $monthDate = method_exists($monthObj, 'format') ? $monthObj->format('m') : "";
-            $month_name = isset($month_name) ? $month_name : date('F', mktime(0, 0, 0, $archives['month_archive'], 10));
-            $year = isset($archives['year_archive']) ? safe_html($archives['year_archive']) : "";
-            $total = isset($archives['total_archive']) ? safe_html($archives['total_archive']) : "";
-
-            if (rewrite_status() === 'yes') :
+            $tags = ($sidebar !== null) ? $sidebar->tags() : array();
+            foreach ($tags as $tag) :
                 ?>
-
-      <div class="item d-flex justify-content-between"><a href="<?= permalinks($monthDate . DS . $year)['archive']; ?>" title="<?= $month_name; ?>"><?= $month_name . ' ' . $year; ?></a><span><?= $total; ?></span></div>
-    
-            <?php else :
-                ?>
-    <div class="item d-flex justify-content-between"><a href="<?= permalinks($archives['year_archive'] . $archives['month_archive'])['archive'] ?>" title="<?= $month_name; ?>"><?= $month_name . ' ' . $year; ?></a><span><?= $total; ?></span></div>
-                   <?php
-            endif;
-        endforeach;
-    endif;
-    ?>
-    
-  </div>
-  <!-- Widget [Tags Cloud Widget]-->
-
-  <div class="widget tags">
-    <header>
-      <h3 class="h6"><?= t('sidebar.tags.title'); ?></h3>
-    </header>
-    <ul class="list-inline">
-      <?php
-        if (function_exists('retrieve_tags')) {
-            echo retrieve_tags();
-        }
-        ?>
-    </ul>
-  </div>
+                <li class="list-inline-item">
+                    <a href="<?= $tag['url']; ?>" class="tag" title="<?= $tag['label']; ?>">#<?= $tag['label']; ?></a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
 </aside>
