@@ -29,6 +29,7 @@ TastyBites is a free blog theme for Scriptlog. The theme directory is `tastybite
 
 - [User and developer guide](TASTYBITES_DOCUMENTATION.md)
 - [Fix log and change record](TASTYBITES_FIX_LOG.md)
+- [Changelog](CHANGELOG.md)
 
 ## Checks
 
