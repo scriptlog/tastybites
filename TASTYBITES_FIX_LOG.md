@@ -23,6 +23,7 @@ For current documentation, read [TASTYBITES_DOCUMENTATION.md](TASTYBITES_DOCUMEN
 - [November 2026, PHPDoc, navigation, and media](#november-2026-phpdoc-navigation-and-media)
 - [November 2026, verification](#november-2026-verification)
 - [November 2026, search widget icon cleanup](#november-2026-search-widget-icon-cleanup)
+- [December 2026, v1.1.2 archive URL correction](#december-2026-v112-archive-url-correction)
 
 ## June and July 2026, single post page fixes
 
@@ -251,3 +252,24 @@ Commit `13505d3f1`.
 | # | What was wrong | What changed | Severity |
 |---|----------------|--------------|----------|
 | 92 | The sidebar search widget showed a search icon before the input and another icon inside the submit button | Removed the extra icon, kept the submit button icon, styled the clear button, and added a browser test for one search icon | Low |
+
+## December 2026, v1.1.2 archive URL correction
+
+Commit `6d825e36` (the only theme-code change after v1.1.1).
+
+| # | What was wrong | What changed | Severity |
+|---|----------------|--------------|----------|
+| 93 | Query-string archive links used `?m=` instead of the documented `?a=` parameter, so they did not resolve to the monthly archive route | Switched the fallback query-string URL to `?a={yyyymm}` | Medium |
+| 94 | Single-digit months produced unpadded archive paths (`/archive/8/2026` and `?a=20268`) | Zero-padded the month to two digits, yielding `/archive/08/2026` and `?a=202608` in both URL schemes | Medium |
+
+### Verification for v1.1.2
+
+These checks were run before the v1.1.2 tag was created:
+
+- PHP syntax check: all 29 theme PHP files pass
+- PHP 7.4 compatibility sniff on the changed file (`functions-post.php`): clean
+- PHPUnit unit suite (core repository): 1,720 tests, 4,436 assertions, 0 failures or errors (15 environment-gated skips)
+- Targeted theme unit tests: 37 tests, 90 assertions, all passing
+- PHPStan (level 1 gate) and Psalm: no errors
+- TastyBites Chromium browser suite: 61 passed; 2 stale local-only assertions remain (known issue #15 in the user guide). The TastyBites suite is excluded from the default CI Playwright config.
+- Version metadata, changelog, README, and documentation aligned to 1.1.2

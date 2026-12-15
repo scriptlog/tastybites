@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-15
+
+### Fixed
+
+- Monthly archive URLs now zero-pad the month in both URL schemes, producing `/archive/{mm}/{yyyy}` with permalinks enabled and `?a={yyyymm}` with permalinks disabled.
+- Query-string archive links now use the documented `?a=` parameter instead of `?m=`, so the query-string route resolves the requested monthly archive.
+
 ## [1.1.1] - 2026-12-14
 
 ### Added
@@ -67,7 +74,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial TastyBites project tag.
 
-[Unreleased]: https://github.com/scriptlog/tastybites/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/scriptlog/tastybites/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/scriptlog/tastybites/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/scriptlog/tastybites/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/scriptlog/tastybites/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/scriptlog/tastybites/releases/tag/v1.0.0

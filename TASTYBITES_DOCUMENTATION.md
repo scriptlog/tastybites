@@ -1,6 +1,6 @@
 # TastyBites Theme — User & Developer Guide
 
-**Version:** 1.1.1 | **Last Updated:** December 14, 2026
+**Version:** 1.1.2 | **Last Updated:** December 15, 2026
 
 > **TastyBites** is a food blogging theme for Scriptlog PHP Blog Engine. It features a warm red-and-mint color palette, Google Fonts (Playfair Display + Poppins), full i18n support (7 languages), password-protected posts, progressive-enhancement search, GDPR cookie consent, and a comprehensive download system. Listing, sidebar, navigation, and download helpers now use the same typed ViewModel/controller pipelines as the blog theme while preserving the TastyBites visual design.
 
@@ -50,7 +50,7 @@
 
 | File                            | Status      | Notes                                                                                                                       |
 | ------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `theme.ini`                     | ✅ Complete | Metadata set, including `theme_version = "1.1.1"`                                                                           |
+| `theme.ini`                     | ✅ Complete | Metadata set, including `theme_version = "1.1.2"`                                                                           |
 | `CHANGELOG.md`                  | ✅ Complete | Release history in Keep a Changelog format with compare links                                                               |
 | `screenshot.png`                | ✅ Complete | Theme browser preview image                                                                                                 |
 | `LICENSE`                       | ✅ Complete | GNU GPL-2.0 license preserved and committed                                                                                 |
@@ -564,6 +564,7 @@ The `language_switcher()` function in `functions-i18n.php` (loaded by `functions
 | 12  | 🟡 Medium | `sidebar.php`       | Per-item lookups performed during template rendering                                                                                                                                                                 | ✅ Fixed (`3c5e37c57`): `prepare_sidebar()` + `SidebarViewModel`                              |
 | 13  | 🟡 Medium | `search.php`        | AJAX-dependent form and externally constructed pagination wrapper                                                                                                                                                    | ✅ Fixed (`3c5e37c57`): real GET form and controller-provided pagination                      |
 | 14  | 🟢 Low    | Theme PHPDoc        | Missing `@param`/`@return` documentation on many named functions                                                                                                                                                     | ✅ Fixed (`c4ffb7916`): theme-wide audit test added                                           |
+| 15  | 🟢 Low    | Core e2e specs      | Two local-only TastyBites browser assertions expect outdated search strings (`Resultados`; the keyword inside the heading). The current `search.title` is `Buscar` (es) / `Search` (en) and does not interpolate the keyword | ⚠️ Known (test-only; the TastyBites suite is excluded from the default CI config)            |
 
 ### 7.2 Enhancement Roadmap
 
@@ -605,7 +606,7 @@ defined('SCRIPTLOG') || die('Direct access not permitted');
 <?= theme_escape_html(t('archive.title', ['month' => $month, 'year' => $year])); ?>
 ```
 
-Every new or modified named function must have complete PHPDoc (`@param` for each parameter and `@return`). `tests/unit/TastybitesPhpdocTest.php` enforces this theme-wide.
+Every new or modified named function must have complete PHPDoc (`@param` for each parameter and `@return`). The theme-wide PHPDoc audit is recorded in the [Fix Log](TASTYBITES_FIX_LOG.md); the former `tests/unit/TastybitesPhpdocTest.php` reference is no longer present in the current core repository tree.
 
 ### 8.2 Adding a New Template
 
