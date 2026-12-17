@@ -25,6 +25,7 @@ For current documentation, read [TASTYBITES_DOCUMENTATION.md](TASTYBITES_DOCUMEN
 - [November 2026, search widget icon cleanup](#november-2026-search-widget-icon-cleanup)
 - [December 2026, footer parity with the blog theme](#december-2026-footer-parity-with-the-blog-theme)
 - [December 2026, v1.1.2 archive URL correction](#december-2026-v112-archive-url-correction)
+- [December 2026, v1.1.3 release](#december-2026-v113-release)
 
 ## June and July 2026, single post page fixes
 
@@ -295,3 +296,25 @@ Commit `c6c6c263d`.
 | # | What was wrong | What changed | Severity |
 |---|----------------|--------------|----------|
 | 101 | The copyrights block still contained the "Template by Ondrej Svetska" paragraph | Removed the attribution paragraph and its backlink comment; the block now contains only the centered copyright line | Low |
+
+## December 2026, v1.1.3 release
+
+Released from commit `d64cab0`. Version 1.1.3 packages the footer parity work recorded above (entries 95-101) together with a documentation review.
+
+| # | What was wrong | What changed | Severity |
+|---|----------------|--------------|----------|
+| 102 | The user guide used em dashes and status emoji, which are harder to read with assistive technology and in plain text | Removed both and rewrote the affected lines as plain prose | Low |
+| 103 | The guide pointed to `home.php` line 21 for the hero fallback, counted 20 JavaScript files, and said every footer script carries SRI | Corrected the line to 28, described 19 external files plus one inline initializer, and noted that feed links and the favicon do not use SRI | Low |
+| 104 | The translation path was written as an absolute install path in a guide that already uses theme-relative paths | Documented `lang/` first and the full install path in parentheses | Low |
+
+### Verification for v1.1.3
+
+These checks were run before the v1.1.3 tag was created:
+
+- PHP syntax check: all 29 theme PHP files pass
+- JSON: all seven locale files are valid and contain 140 keys each
+- SRI: 30 of 30 asset integrity hashes in `header.php` and `footer.php` match the files
+- TastyBites Chromium browser suite: 61 passed; 2 stale local-only assertions remain (known issue #15 in the user guide)
+- No TODO, FIXME, or debug statements in theme code
+- No PHPUnit or PHPStan configuration exists in this standalone theme repository, so those gates run in the Scriptlog core repository
+- Version metadata, changelog, README, and documentation aligned to 1.1.3

@@ -1,6 +1,6 @@
-# TastyBites Theme — User & Developer Guide
+# TastyBites Theme: User and Developer Guide
 
-**Version:** 1.1.2 | **Last Updated:** December 17, 2026
+**Version:** 1.1.3 | **Last Updated:** December 17, 2026
 
 > **TastyBites** is a food blogging theme for Scriptlog PHP Blog Engine. It features a warm red-and-mint color palette, Google Fonts (Playfair Display + Poppins), full i18n support (7 languages), password-protected posts, progressive-enhancement search, GDPR cookie consent, and a comprehensive download system. Listing, sidebar, navigation, and download helpers now use the same typed ViewModel/controller pipelines as the blog theme while preserving the TastyBites visual design.
 
@@ -26,66 +26,66 @@
 
 | Dimension               | Rating              | Notes                                                                                                                             |
 | ----------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| **Template Coverage**   | ✅ Complete (24/24) | All required templates present                                                                                                    |
-| **Security**            | ✅ Strong           | SCRIPTLOG guards, single escaping boundary, CSRF, htmLawed, CSP nonce/SRI on assets                                               |
-| **Accessibility**       | ✅ Premium          | ARIA labels, `sr-only`, semantic HTML5, `aria-live` regions                                                                       |
-| **i18n**                | ✅ Full             | 7 languages × 140 keys, `t()` interpolation, English fallback, browser detection                                                  |
-| **Responsiveness**      | ✅ Full             | Bootstrap 4 grid, mobile breakpoints                                                                                              |
-| **Performance**         | ✅ Good             | Minified assets, lazy loading, batched ViewModel preparation, CSP-compliant stylesheet links                                      |
-| **Asset Minification**  | ✅ Complete         | `.min.css`/`.min.js` for all assets                                                                                               |
-| **Password Protection** | ✅ Complete         | AES-256-CBC + bcrypt, rate limiting, AJAX unlock                                                                                  |
-| **Download System**     | ✅ Complete         | Controller-backed UUID links, expiration, copy-to-clipboard                                                                       |
-| **Search**              | ✅ Complete         | Real GET form + AJAX enhancement, controller-provided pagination, rate-limit/error/empty states                                   |
-| **Cookie Consent**      | ✅ Complete         | GDPR-compliant, Accept/Reject/Learn More                                                                                          |
-| **Navigation**          | ✅ Fixed            | Shared `theme_navigation()` rows converted to `MenuViewModel` nodes; no theme-local SQL                                           |
-| **Placeholders**        | ✅ Fixed            | All placeholder _images_ use inline SVGs (brand wordmark / 🍽 emoji); the optional hero fallback and Google Fonts remain external |
-| **Listing Consistency** | ✅ Fixed (Nov 2026) | `category.php`, `archive.php`, `blog.php`, `tag.php`, `home.php` render through shared card/meta/paginator partials               |
-| **ViewModel Pipeline**  | ✅ Complete         | `prepare_post_card()`, `prepare_sidebar()`, and menu tree builders use shared typed view models                                   |
-| **Author Priority**     | ✅ Fixed            | All files prefer `user_fullname` over `user_login`                                                                                |
-| **i18n Gaps**           | ✅ Fixed            | All seven locale files share the same 140-key set                                                                                 |
-| **PHPDoc**              | ✅ Complete         | Every named theme function declares complete `@param`/`@return` docs                                                              |
-| **Layout**              | ✅ Fixed            | `blog.php` nested containers flattened                                                                                            |
+| **Template Coverage**   | Complete (24/24) | All required templates present                                                                                                    |
+| **Security**            | Strong           | SCRIPTLOG guards, single escaping boundary, CSRF, htmLawed, CSP nonce/SRI on assets                                               |
+| **Accessibility**       | Premium          | ARIA labels, `sr-only`, semantic HTML5, `aria-live` regions                                                                       |
+| **i18n**                | Full             | 7 languages × 140 keys, `t()` interpolation, English fallback, browser detection                                                  |
+| **Responsiveness**      | Full             | Bootstrap 4 grid, mobile breakpoints                                                                                              |
+| **Performance**         | Good             | Minified assets, lazy loading, batched ViewModel preparation, CSP-compliant stylesheet links                                      |
+| **Asset Minification**  | Complete         | `.min.css`/`.min.js` for all assets                                                                                               |
+| **Password Protection** | Complete         | AES-256-CBC + bcrypt, rate limiting, AJAX unlock                                                                                  |
+| **Download System**     | Complete         | Controller-backed UUID links, expiration, copy-to-clipboard                                                                       |
+| **Search**              | Complete         | Real GET form + AJAX enhancement, controller-provided pagination, rate-limit/error/empty states                                   |
+| **Cookie Consent**      | Complete         | GDPR-compliant, Accept/Reject/Learn More                                                                                          |
+| **Navigation**          | Fixed            | Shared `theme_navigation()` rows converted to `MenuViewModel` nodes; no theme-local SQL                                           |
+| **Placeholders**        | Fixed            | All placeholder _images_ use inline SVGs (brand wordmark / 🍽 emoji); the optional hero fallback and Google Fonts remain external |
+| **Listing Consistency** | Fixed (Nov 2026) | `category.php`, `archive.php`, `blog.php`, `tag.php`, `home.php` render through shared card/meta/paginator partials               |
+| **ViewModel Pipeline**  | Complete         | `prepare_post_card()`, `prepare_sidebar()`, and menu tree builders use shared typed view models                                   |
+| **Author Priority**     | Fixed            | All files prefer `user_fullname` over `user_login`                                                                                |
+| **i18n Gaps**           | Fixed            | All seven locale files share the same 140-key set                                                                                 |
+| **PHPDoc**              | Complete         | Every named theme function declares complete `@param`/`@return` docs                                                              |
+| **Layout**              | Fixed            | `blog.php` nested containers flattened                                                                                            |
 
 ### 1.2 File Inventory
 
 | File                            | Status      | Notes                                                                                                                       |
 | ------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `theme.ini`                     | ✅ Complete | Metadata set, including `theme_version = "1.1.2"`                                                                           |
-| `CHANGELOG.md`                  | ✅ Complete | Release history in Keep a Changelog format with compare links                                                               |
-| `screenshot.png`                | ✅ Complete | Theme browser preview image                                                                                                 |
-| `LICENSE`                       | ✅ Complete | GNU GPL-2.0 license preserved and committed                                                                                 |
-| `TASTYBITES_FIX_LOG.md`         | ✅ Complete | Historical fixes, changes, commit hashes, and verification notes                                                            |
-| `functions.php`                 | ✅ Complete | Thin aggregator: shared escaping, ViewModel layer, five helper modules                                                      |
-| `functions-i18n.php`            | ✅ Complete | `t()`, locale detection, language switcher helpers, complete PHPDoc                                                         |
-| `functions-nav.php`             | ✅ Complete | `MenuViewModel` tree builders; uses shared `theme_navigation()` with no local SQL                                           |
-| `functions-post.php`            | ✅ Complete | URL helpers, `prepare_post_card()`, `prepare_sidebar()`, DAO-backed topic helpers, escaping utilities                       |
-| `functions-media.php`           | ✅ Complete | Registry-first download data, thumbnail helper, blog-aligned slideshow/gallery helpers                                      |
-| `functions-comments.php`        | ✅ Complete | `render_comments_section()`, comment helpers                                                                                |
-| `partials/card.php`             | ✅ Complete | Shared listing/home card rendered from a prepared `PostViewModel`                                                           |
-| `partials/meta.php`             | ✅ Complete | Shared author/date/comment footer for listing cards                                                                         |
-| `partials/paginator.php`        | ✅ Complete | Shared labelled `<nav>` wrapper around `Paginator::page_links()` output                                                     |
-| `partials/comments.php`         | ✅ Complete | Shared comments section partial (included by `functions-comments.php`)                                                      |
-| `header.php`                    | ✅ Complete | Navigation, CSP nonce, SRI/CSP-compliant CSS links, language switcher                                                       |
-| `footer.php`                    | ✅ Complete | SRI-protected scripts, cookie consent, footer nav                                                                           |
-| `home.php`                      | ✅ Complete | Hero, search form, latest posts rendered through the shared `home` card variant                                             |
-| `single.php`                    | ✅ Premium  | Inline not-found markup, protected posts, a11y, plain-text image alt                                                        |
-| `page.php`                      | ✅ Fixed    | Inline not-found markup, inline SVG placeholder, author priority                                                            |
-| `sidebar.php`                   | ✅ Complete | Renders a prepared `SidebarViewModel`; search, latest, categories, archives, tags                                           |
-| `category.php`                  | ✅ Premium  | Header and shared card/meta/paginator partials                                                                              |
-| `archive.php`                   | ✅ Premium  | Header and shared card/meta/paginator partials                                                                              |
-| `archives.php`                  | ✅ Premium  | Year-grouped, permalink-aware, i18n                                                                                         |
-| `tag.php`                       | ✅ Fixed    | Archive header (tag slug h1) and shared card/meta/paginator partials                                                        |
-| `blog.php`                      | ✅ Fixed    | Archive header (`blog.title`) and shared card/meta/paginator partials                                                       |
-| `search.php`                    | ✅ Complete | Real GET form, server-rendered results/pagination, AJAX enhancement                                                         |
-| `404.php`                       | ✅ Complete | i18n, back-to-home                                                                                                          |
-| `privacy.php`                   | ✅ Complete | Database-driven, theme-tokens, a11y                                                                                         |
-| `download.php`                  | ✅ Complete | Controller-backed file info, copy link, expiration                                                                          |
-| `download_file.php`             | ✅ Complete | Secure download delivery                                                                                                    |
-| `cookie-consent.php`            | ✅ Complete | GDPR-compliant                                                                                                              |
-| `render-comments.php`           | ⚠️ Legacy   | Dead code — defines a guarded duplicate of `render_comments_section()` but is never included; `functions-comments.php` wins |
-| `index.php`                     | ✅ Complete | Empty guard file                                                                                                            |
-| `lang/en.json`                  | ✅ Complete | 140 keys (preferred English source)                                                                                         |
-| `lang/{ar,zh,fr,ru,es,id}.json` | ✅ Complete | Full 140-key parity with `en.json`; non-empty translations preserved                                                        |
+| `theme.ini`                     | Complete | Metadata set, including `theme_version = "1.1.3"`                                                                           |
+| `CHANGELOG.md`                  | Complete | Release history in Keep a Changelog format with compare links                                                               |
+| `screenshot.png`                | Complete | Theme browser preview image                                                                                                 |
+| `LICENSE`                       | Complete | GNU GPL-2.0 license preserved and committed                                                                                 |
+| `TASTYBITES_FIX_LOG.md`         | Complete | Historical fixes, changes, commit hashes, and verification notes                                                            |
+| `functions.php`                 | Complete | Thin aggregator: shared escaping, ViewModel layer, five helper modules                                                      |
+| `functions-i18n.php`            | Complete | `t()`, locale detection, language switcher helpers, complete PHPDoc                                                         |
+| `functions-nav.php`             | Complete | `MenuViewModel` tree builders; uses shared `theme_navigation()` with no local SQL                                           |
+| `functions-post.php`            | Complete | URL helpers, `prepare_post_card()`, `prepare_sidebar()`, DAO-backed topic helpers, escaping utilities                       |
+| `functions-media.php`           | Complete | Registry-first download data, thumbnail helper, blog-aligned slideshow/gallery helpers                                      |
+| `functions-comments.php`        | Complete | `render_comments_section()`, comment helpers                                                                                |
+| `partials/card.php`             | Complete | Shared listing/home card rendered from a prepared `PostViewModel`                                                           |
+| `partials/meta.php`             | Complete | Shared author/date/comment footer for listing cards                                                                         |
+| `partials/paginator.php`        | Complete | Shared labelled `<nav>` wrapper around `Paginator::page_links()` output                                                     |
+| `partials/comments.php`         | Complete | Shared comments section partial (included by `functions-comments.php`)                                                      |
+| `header.php`                    | Complete | Navigation, CSP nonce, SRI/CSP-compliant CSS links, language switcher                                                       |
+| `footer.php`                    | Complete | SRI-protected scripts, cookie consent, footer nav                                                                           |
+| `home.php`                      | Complete | Hero, search form, latest posts rendered through the shared `home` card variant                                             |
+| `single.php`                    | Premium  | Inline not-found markup, protected posts, a11y, plain-text image alt                                                        |
+| `page.php`                      | Fixed    | Inline not-found markup, inline SVG placeholder, author priority                                                            |
+| `sidebar.php`                   | Complete | Renders a prepared `SidebarViewModel`; search, latest, categories, archives, tags                                           |
+| `category.php`                  | Premium  | Header and shared card/meta/paginator partials                                                                              |
+| `archive.php`                   | Premium  | Header and shared card/meta/paginator partials                                                                              |
+| `archives.php`                  | Premium  | Year-grouped, permalink-aware, i18n                                                                                         |
+| `tag.php`                       | Fixed    | Archive header (tag slug h1) and shared card/meta/paginator partials                                                        |
+| `blog.php`                      | Fixed    | Archive header (`blog.title`) and shared card/meta/paginator partials                                                       |
+| `search.php`                    | Complete | Real GET form, server-rendered results/pagination, AJAX enhancement                                                         |
+| `404.php`                       | Complete | i18n, back-to-home                                                                                                          |
+| `privacy.php`                   | Complete | Database-driven, theme-tokens, a11y                                                                                         |
+| `download.php`                  | Complete | Controller-backed file info, copy link, expiration                                                                          |
+| `download_file.php`             | Complete | Secure download delivery                                                                                                    |
+| `cookie-consent.php`            | Complete | GDPR-compliant                                                                                                              |
+| `render-comments.php`           | Legacy   | Dead code: defines a guarded duplicate of `render_comments_section()` but is never included; `functions-comments.php` wins |
+| `index.php`                     | Complete | Empty guard file                                                                                                            |
+| `lang/en.json`                  | Complete | 140 keys (preferred English source)                                                                                         |
+| `lang/{ar,zh,fr,ru,es,id}.json` | Complete | Full 140-key parity with `en.json`; non-empty translations preserved                                                        |
 
 ### 1.3 Design Tokens
 
@@ -115,8 +115,8 @@ Defined in `assets/css/style.css:root`:
 
 1. **Admin Panel** → **Appearance** → **Menus**
 2. Create menu items with `menu_visibility`:
-   - `public` — appears in the top navigation bar
-   - `footer` — legacy visibility; the blog-standard footer navigation uses the `public` menu
+   - `public`: appears in the top navigation bar
+   - `footer`: legacy visibility; the blog-standard footer navigation uses the `public` menu
 3. Order by drag-and-drop (lower `menu_sort` = higher position)
 
 ### 2.3 Adding Footer Social Links
@@ -137,7 +137,7 @@ php tmp/minify.php
 
 ### 2.5 Changing the Hero Fallback Image
 
-In `home.php` line 21, replace the Unsplash URL with your preferred fallback:
+In `home.php` line 28, replace the Unsplash URL with your preferred fallback:
 
 ```php
 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1920&q=80'
@@ -145,7 +145,7 @@ In `home.php` line 21, replace the Unsplash URL with your preferred fallback:
 
 ### 2.6 Managing Translations
 
-Edit JSON files in `public/themes/tastybites/lang/`. Each file follows this structure:
+Edit JSON files in `lang/` (in a full Scriptlog install this is `public/themes/tastybites/lang/`). Each file follows this structure:
 
 ```json
 {
@@ -180,7 +180,7 @@ Request → Dispatcher → validates content (404 check) → ThemeRenderer:
   3. footer.php   → scripts with SRI, close tags, cookie banner
 ```
 
-> **CRITICAL**: Never include `call_theme_header()` or `call_theme_footer()` in template files — `ThemeRenderer` loads the header, content template, and footer automatically.
+> **CRITICAL**: Never include `call_theme_header()` or `call_theme_footer()` in template files. `ThemeRenderer` loads the header, content template, and footer automatically.
 
 ### 3.2 Template Hierarchy
 
@@ -298,7 +298,7 @@ New theme code should use `theme_post_url()`, `theme_page_url()`, `theme_topic_u
 
 ## 4. Template Reference
 
-### 4.1 home.php — Hero Section
+### 4.1 home.php: Hero Section
 
 The hero section displays:
 
@@ -309,7 +309,7 @@ The hero section displays:
 - Progressive AJAX enhancement via `#hero-search-results` (300ms debounce)
 - The native submit path remains usable when JavaScript is unavailable
 
-### 4.2 single.php — Post Detail
+### 4.2 single.php: Post Detail
 
 Features:
 
@@ -321,9 +321,9 @@ Features:
 - **SEO**: `<a rel="bookmark">` with `fa-link` on title
 - **Comments**: Full form with CSRF, side-by-side name/email, CTA submit button; list rendered via shared `partials/comments.php`
 - **Responsive image alt**: Supplies decoded plain text to `invoke_responsive_image()` so entity-bearing titles are escaped exactly once
-- **Post navigation**: `previous_post()` / `next_post()` with icons — nav markup renders **only when at least one adjacent post exists** (prevents stray empty-nav borders)
+- **Post navigation**: `previous_post()` / `next_post()` with icons; nav markup renders **only when at least one adjacent post exists** (prevents stray empty-nav borders)
 
-### 4.3 page.php — Static Page
+### 4.3 page.php: Static Page
 
 Structure:
 
@@ -331,7 +331,7 @@ Structure:
 - Author display, date, tags
 - **Not-found guard**: Validates the page row before rendering inline not-found markup (same pattern as `single.php`)
 
-### 4.4 category.php, archive.php, blog.php, tag.php — Archive Templates
+### 4.4 category.php, archive.php, blog.php, tag.php: Archive Templates
 
 Shared structure through the ViewModel/partial pipeline:
 
@@ -346,7 +346,7 @@ Shared structure through the ViewModel/partial pipeline:
 - Permalink-aware URLs from `theme_*_url()` helpers
 - i18n via `t()` for all user-facing strings, including the card author label
 
-### 4.5 archives.php — Archive Index
+### 4.5 archives.php: Archive Index
 
 Features:
 
@@ -355,7 +355,7 @@ Features:
 - Permalink-aware links (`/archive/{mm}/{yyyy}` or `?a={yyyymm}`)
 - Singular/plural with `t('archive.post')` / `t('archive.posts')`
 
-### 4.6 tag.php — Tag Archive
+### 4.6 tag.php: Tag Archive
 
 Same design as category/archive pages through the shared card partial:
 
@@ -364,14 +364,14 @@ Same design as category/archive pages through the shared card partial:
 - Empty-state widget; `partials/paginator.php` renders only when links exist
 - Uses `posts_by_tag()` from `FrontContentModel`
 
-### 4.7 blog.php — Blog Listing
+### 4.7 blog.php: Blog Listing
 
 Full blog post listing, same shared card design as category/tag/archive:
 
 - `.archive-header` with `t('blog.title')` + post count
 - Prepared cards via `retrieve_blog_posts()` and `prepare_post_card()`, empty state, conditional pagination
 
-### 4.8 sidebar.php — Widgets
+### 4.8 sidebar.php: Widgets
 
 `sidebar.php` renders a `SidebarViewModel` prepared once by `prepare_sidebar()`; it no longer repeats permalink lookups inside the template.
 
@@ -383,18 +383,18 @@ Full blog post listing, same shared card design as category/tag/archive:
 | Archives     | `retrieve_archives()` → escaped rows                   | `.widget.categories` (2nd) |
 | Tags         | `FrontService::getTagLists()` → escaped rows           | `.widget.tags`             |
 
-### 4.9 search.php — Search Results
+### 4.9 search.php: Search Results
 
 Supports:
 
 - Server-side rendering from `SearchController` globals (`search_results`, `search_keyword`, `search_pagination`, `search_rate_limited`)
 - A real GET form with `name="q"` and `theme_search_url()` action; JavaScript enhances it rather than intercepting it
-- Controller-provided pagination HTML printed directly — `Paginator::page_links()` already emits the complete `<ul class="pagination">`
+- Controller-provided pagination HTML printed directly: `Paginator::page_links()` already emits the complete `<ul class="pagination">`
 - AJAX fallback via `/api/v1/search` with escaped client-side rendering
 - Rate-limit, error, no-results, and enter-keyword states
 - Result URLs built with `theme_post_url()` / `theme_page_url()`
 
-### 4.10 download.php — File Download
+### 4.10 download.php: File Download
 
 Features:
 
@@ -406,7 +406,7 @@ Features:
 - Expiration countdown
 - Optional support section
 
-### 4.11 privacy.php — Privacy Policy
+### 4.11 privacy.php: Privacy Policy
 
 Sources from database (`PrivacyPolicyDao`) with locale-aware fallback:
 
@@ -414,13 +414,13 @@ Sources from database (`PrivacyPolicyDao`) with locale-aware fallback:
 - Theme-token styling (no external fonts)
 - Entrances animation via `privacyFadeInUp`
 
-### 4.12 404.php — Error Page
+### 4.12 404.php: Error Page
 
 - Centered layout with `t('404.title')` and `t('404.message')`
 - Back-to-Home button
 - `role="alert"` and `aria-live="assertive"`
 
-### 4.13 cookie-consent.php — GDPR Banner
+### 4.13 cookie-consent.php: GDPR Banner
 
 - Hidden by default (`cookie-consent-banner.hidden`)
 - JavaScript controls visibility based on consent cookie
@@ -446,11 +446,11 @@ Sources from database (`PrivacyPolicyDao`) with locale-aware fallback:
 
 > **CSP note (Aug 2026):** Stylesheets are loaded as plain `<link rel="stylesheet">` tags. The old `media="print" onload="this.media='all'"` async pattern was removed because the security hardening (`lib/utility/secure-http-headers.php`) sets `script-src-attr 'none'`, which blocked inline `onload` handlers and left the theme unstyled (white page). See [Fix Log entry 64](TASTYBITES_FIX_LOG.md).
 
-> **SRI note (Nov 2026):** `header.php` and `footer.php` emit versioned asset URLs with `sha384` integrity hashes and `crossorigin` attributes. Use `tmp/minify.php` after asset changes so generated files and template hashes stay synchronized.
+> **SRI note (Nov 2026):** The stylesheet and script asset URLs in `header.php` and `footer.php` are versioned and include `sha384` integrity hashes with `crossorigin` attributes. Feed links and the favicon do not use SRI. Use `tmp/minify.php` after asset changes so generated files and template hashes stay synchronized.
 
-### 5.2 JS Files (20 files, including conditional RTL)
+### 5.2 JS Files (19 external files plus one inline initializer)
 
-Every script emitted by `footer.php` carries `integrity`/`crossorigin`; jQuery is intentionally synchronous so deferred Popper/Bootstrap and later scripts can depend on it.
+Every external script emitted by `footer.php` carries `integrity`/`crossorigin`; the inline WOW initializer uses the CSP nonce instead. `rtl.min.js` loads only for RTL languages. jQuery is intentionally synchronous so deferred Popper/Bootstrap and later scripts can depend on it.
 
 | File | Purpose | Load |
 | --- | --- | --- |
@@ -547,7 +547,7 @@ namespace.sub.key      →  "cookie_consent.buttons.accept"
 Located in `header.php` (lines 90-141) with an inline button in the navbar:
 
 - **Permalinks disabled**: `?switch-lang={code}&redirect={current_url}`
-- **Permalinks enabled**: `locale_url(current_url, code)` — adds locale prefix for non-default languages
+- **Permalinks enabled**: `locale_url(current_url, code)`, which adds a locale prefix for non-default languages
 
 The `language_switcher()` function in `functions-i18n.php` (loaded by `functions.php`) provides the same logic as a reusable helper.
 
@@ -559,35 +559,35 @@ The `language_switcher()` function in `functions-i18n.php` (loaded by `functions
 
 | #   | Severity  | File                | Issue                                                                                                                                                                                                                | Status                                                                                        |
 | --- | --------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 1   | 🔴 Medium | `en.json`           | Missing `search.*` translation keys: `search.title`, `search.found_results`, `search.no_results`, `search.read_more`, `search.try_different_keywords`, `search.enter_keyword` will show raw keys as English fallback | ✅ Fixed (756e0c95)                                                                           |
-| 2   | 🟡 Minor  | `tag.php:43`        | Author prefers `user_login` over `user_fullname` (inconsistent)                                                                                                                                                      | ✅ Fixed                                                                                      |
-| 3   | 🟡 Minor  | `blog.php:28`       | Author prefers `user_login` over `user_fullname` (inconsistent)                                                                                                                                                      | ✅ Fixed                                                                                      |
-| 4   | 🟡 Minor  | `page.php:10-16`    | Author overwrites `user_fullname` with `user_login` (inconsistent)                                                                                                                                                   | ✅ Fixed                                                                                      |
-| 5   | 🟡 Minor  | `page.php:36`       | Uses external placeholder URLs                                                                                                                                                                                       | ✅ Fixed (inline SVG)                                                                         |
-| 6   | 🟡 Minor  | `tag.php:49`        | Uses external placeholder URLs                                                                                                                                                                                       | ✅ Fixed (inline SVG)                                                                         |
-| 7   | 🟡 Minor  | `blog.php:34`       | Uses external placeholder URLs                                                                                                                                                                                       | ✅ Fixed (inline SVG)                                                                         |
-| 8   | 🟡 Minor  | `blog.php:13-16`    | Nested/duplicate containers within `<main>`                                                                                                                                                                          | ✅ Fixed                                                                                      |
-| 9   | 🟡 Minor  | `page.php`          | Missing 404 guard                                                                                                                                                                                                    | ✅ Fixed                                                                                      |
-| 10  | 🟢 Low    | `functions-nav.php` | Former local `theme_navigation()` raw-SQL fallback diverged from the blog pipeline                                                                                                                                   | ✅ Fixed (`c4ffb7916`): fallback removed; shared menu rows converted to `MenuViewModel` nodes |
-| 11  | 🟡 Medium | Listing templates   | Duplicated card/meta/pagination markup and repeated permalink lookups                                                                                                                                                | ✅ Fixed (`3c5e37c57`): shared partials + `prepare_post_card()`                               |
-| 12  | 🟡 Medium | `sidebar.php`       | Per-item lookups performed during template rendering                                                                                                                                                                 | ✅ Fixed (`3c5e37c57`): `prepare_sidebar()` + `SidebarViewModel`                              |
-| 13  | 🟡 Medium | `search.php`        | AJAX-dependent form and externally constructed pagination wrapper                                                                                                                                                    | ✅ Fixed (`3c5e37c57`): real GET form and controller-provided pagination                      |
-| 14  | 🟢 Low    | Theme PHPDoc        | Missing `@param`/`@return` documentation on many named functions                                                                                                                                                     | ✅ Fixed (`c4ffb7916`): theme-wide audit test added                                           |
-| 15  | 🟢 Low    | Core e2e specs      | Two local-only TastyBites browser assertions expect outdated search strings (`Resultados`; the keyword inside the heading). The current `search.title` is `Buscar` (es) / `Search` (en) and does not interpolate the keyword | ⚠️ Known (test-only; the TastyBites suite is excluded from the default CI config)            |
+| 1   | Medium | `en.json`           | Missing `search.*` translation keys: `search.title`, `search.found_results`, `search.no_results`, `search.read_more`, `search.try_different_keywords`, `search.enter_keyword` will show raw keys as English fallback | Fixed (756e0c95)                                                                           |
+| 2   | Minor  | `tag.php:43`        | Author prefers `user_login` over `user_fullname` (inconsistent)                                                                                                                                                      | Fixed                                                                                      |
+| 3   | Minor  | `blog.php:28`       | Author prefers `user_login` over `user_fullname` (inconsistent)                                                                                                                                                      | Fixed                                                                                      |
+| 4   | Minor  | `page.php:10-16`    | Author overwrites `user_fullname` with `user_login` (inconsistent)                                                                                                                                                   | Fixed                                                                                      |
+| 5   | Minor  | `page.php:36`       | Uses external placeholder URLs                                                                                                                                                                                       | Fixed (inline SVG)                                                                         |
+| 6   | Minor  | `tag.php:49`        | Uses external placeholder URLs                                                                                                                                                                                       | Fixed (inline SVG)                                                                         |
+| 7   | Minor  | `blog.php:34`       | Uses external placeholder URLs                                                                                                                                                                                       | Fixed (inline SVG)                                                                         |
+| 8   | Minor  | `blog.php:13-16`    | Nested/duplicate containers within `<main>`                                                                                                                                                                          | Fixed                                                                                      |
+| 9   | Minor  | `page.php`          | Missing 404 guard                                                                                                                                                                                                    | Fixed                                                                                      |
+| 10  | Low    | `functions-nav.php` | Former local `theme_navigation()` raw-SQL fallback diverged from the blog pipeline                                                                                                                                   | Fixed (`c4ffb7916`): fallback removed; shared menu rows converted to `MenuViewModel` nodes |
+| 11  | Medium | Listing templates   | Duplicated card/meta/pagination markup and repeated permalink lookups                                                                                                                                                | Fixed (`3c5e37c57`): shared partials + `prepare_post_card()`                               |
+| 12  | Medium | `sidebar.php`       | Per-item lookups performed during template rendering                                                                                                                                                                 | Fixed (`3c5e37c57`): `prepare_sidebar()` + `SidebarViewModel`                              |
+| 13  | Medium | `search.php`        | AJAX-dependent form and externally constructed pagination wrapper                                                                                                                                                    | Fixed (`3c5e37c57`): real GET form and controller-provided pagination                      |
+| 14  | Low    | Theme PHPDoc        | Missing `@param`/`@return` documentation on many named functions                                                                                                                                                     | Fixed (`c4ffb7916`): theme-wide audit test added                                           |
+| 15  | Low    | Core e2e specs      | Two local-only TastyBites browser assertions expect outdated search strings (`Resultados`; the keyword inside the heading). The current `search.title` is `Buscar` (es) / `Search` (en) and does not interpolate the keyword | Known (test-only; the TastyBites suite is excluded from the default CI config)            |
 
 ### 7.2 Enhancement Roadmap
 
 | Phase       | Items                                                                                | Priority              |
 | ----------- | ------------------------------------------------------------------------------------ | --------------------- |
-| **Phase 1** | Fix missing `en.json` search keys (#1)                                               | ✅ Done (756e0c95)    |
-| **Phase 2** | Fix author priority in `tag.php`, `blog.php`, `page.php` (#2, #3, #4)                | ✅ Done               |
-| **Phase 3** | Replace external placeholders with inline SVGs (#5, #6, #7)                          | ✅ Done               |
-| **Phase 4** | Fix `blog.php` nested containers (#8)                                                | ✅ Done               |
-| **Phase 5** | Replace template `http_response_code()`/`exit` with inline not-found markup (#9)     | ✅ Done               |
-| **Phase 6** | Replace the local navigation fallback with the shared `MenuViewModel` pipeline (#10) | ✅ Done (`c4ffb7916`) |
-| **Phase 7** | Add missing translation keys across all 7 `lang/*.json` files                        | ✅ Done (`3c5e37c57`) |
-| **Phase 8** | Unify listing/home cards, metadata, and pagination through shared partials           | ✅ Done (`3c5e37c57`) |
-| **Phase 9** | Complete theme PHPDoc and align nav/media helpers with the blog theme                | ✅ Done (`c4ffb7916`) |
+| **Phase 1** | Fix missing `en.json` search keys (#1)                                               | Done (756e0c95)    |
+| **Phase 2** | Fix author priority in `tag.php`, `blog.php`, `page.php` (#2, #3, #4)                | Done               |
+| **Phase 3** | Replace external placeholders with inline SVGs (#5, #6, #7)                          | Done               |
+| **Phase 4** | Fix `blog.php` nested containers (#8)                                                | Done               |
+| **Phase 5** | Replace template `http_response_code()`/`exit` with inline not-found markup (#9)     | Done               |
+| **Phase 6** | Replace the local navigation fallback with the shared `MenuViewModel` pipeline (#10) | Done (`c4ffb7916`) |
+| **Phase 7** | Add missing translation keys across all 7 `lang/*.json` files                        | Done (`3c5e37c57`) |
+| **Phase 8** | Unify listing/home cards, metadata, and pagination through shared partials           | Done (`3c5e37c57`) |
+| **Phase 9** | Complete theme PHPDoc and align nav/media helpers with the blog theme                | Done (`c4ffb7916`) |
 
 ---
 
@@ -644,13 +644,13 @@ Every new or modified named function must have complete PHPDoc (`@param` for eac
 Always use theme design tokens instead of hardcoded values:
 
 ```css
-/* ✅ Correct */
+/* Correct */
 .btn-custom {
   background-color: var(--primary-color);
   border-radius: 28px;
 }
 
-/* ❌ Wrong */
+/* Wrong */
 .btn-custom {
   background-color: #e63946;
   border-radius: 28px;

@@ -7,13 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.3] - 2026-12-17
+
+### Added
+
+- Footer social links for Facebook, Twitter, Instagram, LinkedIn, and RSS, plus the centered copyrights block in `footer.php`.
+- Footer JavaScript assets required by the new footer script list: jQuery Cookie, Prism, marquee, pause, easing, WOW, and sina-nav.
+- Theme-token CSS rules for the `.copyrights` and `.social-menu` footer classes.
+
 ### Changed
 
-- `footer.php` now matches the blog theme footer standard: footer navigation with permalink-aware links, social links (Facebook, Twitter, Instagram, LinkedIn, RSS), and the centered copyrights block with the "Powered by Scriptlog" line. The "Template by Ondrej Svetska" attribution was removed (TastyBites was created by Nirmala Adiba Khanza).
-- `footer.powered_by` translations in all seven locales now include the `%software%` placeholder so the footer renders "Powered by Scriptlog".
-- Footer-related CSS (`.copyrights`, `.social-menu`) and the tastybites e2e footer selectors were aligned with the blog footer markup, while keeping the theme's design tokens.
-- `TASTYBITES_DOCUMENTATION.md` footer social links and JS/vendor file tables were updated to the new footer asset list.
+- `footer.php` now matches the blog theme footer standard: permalink-aware footer navigation, social links, the centered copyrights line with "Powered by Scriptlog", the WOW inline initializer, and a plain `file_exists()` cookie-consent include.
+- The TastyBites e2e footer selectors now target `.copyrights` and `.social-menu`.
+- `TASTYBITES_DOCUMENTATION.md` was revised for accuracy and accessibility: em dashes and status emoji were removed, the hero fallback line reference was corrected, the JavaScript asset count was corrected, and the SRI and translation path notes were clarified.
+- Version metadata in `theme.ini`, `README.md`, and the documentation now reports 1.1.3.
 
+### Fixed
+
+- `footer.powered_by` translations in all seven locales now include the `%software%` placeholder, so the footer can render "Powered by Scriptlog".
+- Version tokens and SHA-384 integrity hashes for the footer scripts and the main stylesheet were refreshed after the asset changes.
+
+### Removed
+
+- The "Template by Ondrej Svetska" attribution and its backlink comment from the footer. TastyBites was created by Nirmala Adiba Khanza.
 
 ## [1.1.2] - 2026-12-15
 
@@ -82,7 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Initial TastyBites project tag.
 
-[Unreleased]: https://github.com/scriptlog/tastybites/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/scriptlog/tastybites/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/scriptlog/tastybites/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/scriptlog/tastybites/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/scriptlog/tastybites/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/scriptlog/tastybites/compare/v1.0.0...v1.1.0
