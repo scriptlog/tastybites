@@ -1,6 +1,6 @@
 # TastyBites Theme — User & Developer Guide
 
-**Version:** 1.1.2 | **Last Updated:** December 15, 2026
+**Version:** 1.1.2 | **Last Updated:** December 17, 2026
 
 > **TastyBites** is a food blogging theme for Scriptlog PHP Blog Engine. It features a warm red-and-mint color palette, Google Fonts (Playfair Display + Poppins), full i18n support (7 languages), password-protected posts, progressive-enhancement search, GDPR cookie consent, and a comprehensive download system. Listing, sidebar, navigation, and download helpers now use the same typed ViewModel/controller pipelines as the blog theme while preserving the TastyBites visual design.
 
@@ -116,15 +116,15 @@ Defined in `assets/css/style.css:root`:
 1. **Admin Panel** → **Appearance** → **Menus**
 2. Create menu items with `menu_visibility`:
    - `public` — appears in the top navigation bar
-   - `footer` — appears in the footer Quick Links column
+   - `footer` — legacy visibility; the blog-standard footer navigation uses the `public` menu
 3. Order by drag-and-drop (lower `menu_sort` = higher position)
 
 ### 2.3 Adding Footer Social Links
 
-Edit `footer.php` lines 53-57 to replace `#` with your social URLs:
+Edit the social link `href` values in `footer.php` (Facebook, Twitter, Instagram, LinkedIn) to point at your social profiles:
 
 ```php
-<a href="https://facebook.com/yourpage" aria-label="Facebook"><i class="fa fa-facebook"></i></a>
+<a href="https://facebook.com/yourpage" aria-label="Facebook" title="Facebook" target="_blank" rel="noopener noreferrer"><i class="fa fa-facebook" aria-hidden="true"></i></a>
 ```
 
 ### 2.4 Customizing the Color Palette
@@ -448,26 +448,33 @@ Sources from database (`PrivacyPolicyDao`) with locale-aware fallback:
 
 > **SRI note (Nov 2026):** `header.php` and `footer.php` emit versioned asset URLs with `sha384` integrity hashes and `crossorigin` attributes. Use `tmp/minify.php` after asset changes so generated files and template hashes stay synchronized.
 
-### 5.2 JS Files (12 files, including conditional RTL)
+### 5.2 JS Files (20 files, including conditional RTL)
 
 Every script emitted by `footer.php` carries `integrity`/`crossorigin`; jQuery is intentionally synchronous so deferred Popper/Bootstrap and later scripts can depend on it.
 
-| File                                                | Purpose                 | Load                         |
-| --------------------------------------------------- | ----------------------- | ---------------------------- |
-| `vendor/jquery/jquery.min.js`                       | DOM foundation          | Synchronous (required first) |
-| `vendor/popper.js/umd/popper.min.js`                | Bootstrap positioning   | `defer`                      |
-| `vendor/bootstrap/js/bootstrap.min.js`              | UI components           | `defer`                      |
-| `validator.min.js`                                  | Form validation         | `defer`                      |
-| `front.min.js`                                      | Core frontend logic     | `defer`                      |
-| `vendor/@fancyapps/fancybox/jquery.fancybox.min.js` | Gallery lightbox        | `defer`                      |
-| `search.min.js`                                     | Progressive AJAX search | `defer`                      |
-| `unlock-post.min.js`                                | Protected post unlock   | `defer`                      |
-| `comment-submission.min.js`                         | AJAX comments           | `defer`                      |
-| `load-comment.min.js`                               | Dynamic comment loading | `defer`                      |
-| `cookie-consent.min.js`                             | Cookie consent          | `defer`                      |
-| `rtl.min.js`                                        | RTL support             | Conditional on `is_rtl()`    |
+| File | Purpose | Load |
+| --- | --- | --- |
+| `vendor/jquery/jquery.min.js` | DOM foundation | Synchronous (required first) |
+| `vendor/popper.js/umd/popper.min.js` | Bootstrap positioning | `defer` |
+| `vendor/bootstrap/js/bootstrap.min.js` | UI components | `defer` |
+| `vendor/jquery.cookie/jquery.cookie.js` | jQuery cookie support | `defer` |
+| `vendor/@fancyapps/fancybox/jquery.fancybox.min.js` | Gallery lightbox | `defer` |
+| `vendor/prism/prism.js` | Prism syntax highlighting | `defer` |
+| `assets/js/front.min.js` | Core frontend logic | `defer` |
+| `assets/js/jquery.marquee.min.js` | Marquee animation | `defer` |
+| `assets/js/jquery.pause.min.js` | Pause/play control | `defer` |
+| `assets/js/jquery.easing.min.js` | Easing effects | `defer` |
+| `assets/js/comment-submission.min.js` | AJAX comments | `defer` |
+| `assets/js/load-comment.min.js` | Dynamic comment loading | `defer` |
+| `assets/js/validator.min.js` | Form validation | `defer` |
+| `assets/js/wow.min.js` | WOW animations | `defer` |
+| `assets/js/sina-nav.min.js` | Navigation menu | `defer` |
+| `assets/js/cookie-consent.min.js` | Cookie consent | `defer` |
+| `assets/js/search.min.js` | Progressive AJAX search | `defer` |
+| `assets/js/unlock-post.min.js` | Protected post unlock | `defer` |
+| `assets/js/rtl.min.js` | RTL support | Conditional on `is_rtl()` |
 
-### 5.3 Vendor Libraries (5 directories)
+### 5.3 Vendor Libraries (7 directories)
 
 | Library        | Location                      | Used For                     |
 | -------------- | ----------------------------- | ---------------------------- |
@@ -476,6 +483,8 @@ Every script emitted by `footer.php` carries `integrity`/`crossorigin`; jQuery i
 | Font Awesome 4 | `vendor/font-awesome/`        | Icons                        |
 | Fancybox 3     | `vendor/@fancyapps/fancybox/` | Lightbox                     |
 | Popper.js      | `vendor/popper.js/`           | Dropdown positioning         |
+| jQuery Cookie  | `vendor/jquery.cookie/`       | Cookie helpers               |
+| Prism.js       | `vendor/prism/`               | Syntax highlighting          |
 
 ### 5.4 Minification
 

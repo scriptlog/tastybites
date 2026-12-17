@@ -48,7 +48,7 @@ if (function_exists('theme_dir')) :
 <link rel="stylesheet" href="<?= theme_dir(); ?>assets/css/custom.min.css?v=97f072417c92" integrity="sha384-cBQwpcj+TtYWdqsagtOMsUNOM++rI+LCKQ1IqoN+b3AssPTYiU4anq4gayZ7U1P2" crossorigin="anonymous">
 <link rel="stylesheet" href="<?= theme_dir(); ?>assets/css/privacy.min.css?v=57ea31c1d46a" integrity="sha384-EAclNGi0WBWm2lo+B1puTD9C1eALc6TnaVjAGjHWbVy2eBsFjkGebzLf6zrzWj23" crossorigin="anonymous">
 <link rel="stylesheet" href="<?= theme_dir(); ?>assets/css/not-found.min.css?v=2fa81f235222" integrity="sha384-JPaoEK2fBp+uA/Wgxb/Yuj5YuYkAK49IPnJNh8uBhWTN+zc7pS9PVvfoRs3deKRh" crossorigin="anonymous">
-<link rel="stylesheet" href="<?= theme_dir(); ?>assets/css/style.min.css?v=d81f85e17973" integrity="sha384-VGTfpmCd+KgVA2/ThiLa4HzjMUO7i9wGKZsyegtwK1AvrJhv3LmNi/PPicoG+VFi" crossorigin="anonymous">
+<link rel="stylesheet" href="<?= theme_dir(); ?>assets/css/style.min.css?v=fb67644d1350" integrity="sha384-8ixIj7wwJh46srYvMVr1ROPj7WflGNc3FqeQfVmZVj/+74lkIZ8+xx2A6Qtkighv" crossorigin="anonymous">
     <?php if (is_rtl() && file_exists(__DIR__ . '/assets/css/rtl.min.css')) : ?>
 <link rel="stylesheet" href="<?= theme_dir(); ?>assets/css/rtl.min.css?v=ade9ba2b46e8" integrity="sha384-RKRUMeswG8rAcHwRLgAHe1oRXHN7uVLVpo4N8ax4JPzZLqbbeHkFiBF0BamNfItx" crossorigin="anonymous">
     <?php endif; ?>

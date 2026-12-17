@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `footer.php` now matches the blog theme footer standard: footer navigation with permalink-aware links, social links (Facebook, Twitter, Instagram, LinkedIn, RSS), and the centered copyrights block with the "Powered by Scriptlog" line. The "Template by Ondrej Svetska" attribution was removed (TastyBites was created by Nirmala Adiba Khanza).
+- `footer.powered_by` translations in all seven locales now include the `%software%` placeholder so the footer renders "Powered by Scriptlog".
+- Footer-related CSS (`.copyrights`, `.social-menu`) and the tastybites e2e footer selectors were aligned with the blog footer markup, while keeping the theme's design tokens.
+- `TASTYBITES_DOCUMENTATION.md` footer social links and JS/vendor file tables were updated to the new footer asset list.
+
+
 ## [1.1.2] - 2026-12-15
 
 ### Fixed

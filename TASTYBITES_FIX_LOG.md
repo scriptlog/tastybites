@@ -23,6 +23,7 @@ For current documentation, read [TASTYBITES_DOCUMENTATION.md](TASTYBITES_DOCUMEN
 - [November 2026, PHPDoc, navigation, and media](#november-2026-phpdoc-navigation-and-media)
 - [November 2026, verification](#november-2026-verification)
 - [November 2026, search widget icon cleanup](#november-2026-search-widget-icon-cleanup)
+- [December 2026, footer parity with the blog theme](#december-2026-footer-parity-with-the-blog-theme)
 - [December 2026, v1.1.2 archive URL correction](#december-2026-v112-archive-url-correction)
 
 ## June and July 2026, single post page fixes
@@ -176,6 +177,8 @@ For current documentation, read [TASTYBITES_DOCUMENTATION.md](TASTYBITES_DOCUMEN
 | `fc855071e` | November 30, 2026 | Refreshed theme documentation and the fix plan |
 | `09732d119` | November 30, 2026 | Corrected remaining stale documentation claims |
 | `13505d3f1` | November 30, 2026 | Removed the duplicate sidebar search icon |
+| `df3eea5b5` | December 17, 2026 | Synced footer.php with the blog standard (blog footer structure, missing JS assets, i18n placeholder) |
+| `c6c6c263d` | December 17, 2026 | Removed the Ondrej Svetska attribution and centered the copyright line |
 
 ## September 2026, page lookup, links, and testing
 
@@ -273,3 +276,22 @@ These checks were run before the v1.1.2 tag was created:
 - PHPStan (level 1 gate) and Psalm: no errors
 - TastyBites Chromium browser suite: 61 passed; 2 stale local-only assertions remain (known issue #15 in the user guide). The TastyBites suite is excluded from the default CI Playwright config.
 - Version metadata, changelog, README, and documentation aligned to 1.1.2
+
+## December 2026, footer parity with the blog theme
+
+Commit `df3eea5b5`.
+
+| # | What was wrong | What changed | Severity |
+|---|----------------|--------------|----------|
+| 95 | `footer.php` was a stale legacy copy: hardcoded site-name/tagline fallbacks, a reduced script list with bogus version tokens, no social links block, no copyrights block, and a consent include gated on `should_show_consent_banner()` | `footer.php` now matches the blog theme footer standard: permalink-aware footer navigation, social links (Facebook, Twitter, Instagram, LinkedIn, RSS), a centered copyrights block, the standard script list (jQuery cookie, Prism, marquee, pause, easing, WOW, sina-nav), the WOW inline init, and a plain `file_exists()` cookie-consent include | Medium |
+| 96 | `footer.powered_by` translations had no `%software%` placeholder, so the footer could not render "Powered by Scriptlog" | Added the `%software%` placeholder to `footer.powered_by` in all seven locales, matching the blog theme values | Medium |
+| 97 | The JS assets required by the new footer script list were missing (jQuery cookie, Prism, marquee, pause, easing, WOW, sina-nav) | Copied the missing assets from the blog theme (including the `jquery.marquee.js` and `sina-nav.js` sources) and refreshed SRI hashes/version tokens in `footer.php` | Medium |
+| 98 | The CSS had no rules for the new `.copyrights` and `.social-menu` footer classes | Added theme-token based rules for `.copyrights` and `.social-menu` in `style.css`, regenerated `style.min.css`, and updated the SRI/version params in `header.php` | Low |
+| 99 | The blog footer attribution ("Template by Ondrej Svetska" and its backlink comment) was copied into the tastybites footer, but TastyBites was created by Nirmala Adiba Khanza | Removed the attribution column; the copyrights block now holds a single centered line: `© {year} {siteName}. {footer.copyright}. {footer.powered_by}` | Low |
+| 100 | The tastybites e2e footer selectors still pointed at the old classes (`.copyright`, `.social-links`) | Updated `e2e/tastybites/tb-selectors.ts` to `.copyrights` and `.social-menu` | Low |
+
+Commit `c6c6c263d`.
+
+| # | What was wrong | What changed | Severity |
+|---|----------------|--------------|----------|
+| 101 | The copyrights block still contained the "Template by Ondrej Svetska" paragraph | Removed the attribution paragraph and its backlink comment; the block now contains only the centered copyright line | Low |

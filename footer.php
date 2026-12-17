@@ -4,113 +4,130 @@ defined('SCRIPTLOG') || die('Direct access not permitted');
 </main>
 
 <footer class="main-footer" role="contentinfo">
-    <div class="container">
-        <?php
-        $footerMenus = theme_navigation('public');
-        $footerMenuItems = array();
+  <div class="container">
+    <?php
+    // Retrieve footer navigation from tbl_menu using existing utility function
+    $footerMenus = theme_navigation('public');
+    $footerMenuItems = [];
 
-        if (isset($footerMenus['items']) && !empty($footerMenus['items'])) {
-            $footerMenuItems = array_values($footerMenus['items']);
-        }
-        ?>
+    if (isset($footerMenus['items']) && !empty($footerMenus['items'])) {
+        $footerMenuItems = array_values($footerMenus['items']);
+    }
 
-        <?php if (!empty($footerMenuItems)) : ?>
-        <div class="row footer-navigation" role="navigation" aria-label="<?= theme_escape_html(t('footer.navigation.aria_label')); ?>">
-            <div class="col-12">
-                <ul class="footer-nav list-inline text-center mb-4">
-                    <?php foreach ($footerMenuItems as $item) :
-                        $isParent = false;
-                        foreach ($footerMenuItems as $checkItem) {
-                            if (isset($checkItem['parent_id']) && $checkItem['parent_id'] == $item['ID']) {
-                                $isParent = true;
-                                break;
-                            }
-                        }
-                        if ($isParent) {
-                            continue;
-                        }
-                        ?>
-                    <li class="list-inline-item">
-                        <a href="<?= theme_escape_html($item['menu_link'] ?? '#'); ?>" class="footer-nav-link"><?= theme_escape_title($item['menu_label'] ?? ''); ?></a>
-                    </li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-        </div>
-        <hr class="footer-divider">
-        <?php endif; ?>
+    $permalinkEnabled = function_exists('is_permalink_enabled') && is_permalink_enabled() === 'yes';
 
-        <div class="row">
-            <div class="col-lg-4 mb-4">
-                <h5><?php
-                $siteName = function_exists('app_sitename') ? app_sitename() : '';
-                echo !empty($siteName) && $siteName !== 'Scriptlog 1.0' ? theme_escape_title($siteName) : 'TastyBites';
-                ?></h5>
-                <p><?php
-                $tagline = function_exists('app_tagline') ? app_tagline() : '';
-                echo !empty($tagline) && $tagline !== 'Just another personal weblog' ? theme_escape_title($tagline) : 'Sharing delicious recipes and food stories';
-                ?></p>
-                <div class="social-links">
-                    <a href="#" aria-label="Facebook"><i class="fa fa-facebook" aria-hidden="true"></i></a>
-                    <a href="#" aria-label="Twitter"><i class="fa fa-twitter" aria-hidden="true"></i></a>
-                    <a href="#" aria-label="Instagram"><i class="fa fa-instagram" aria-hidden="true"></i></a>
-                    <a href="#" aria-label="LinkedIn"><i class="fa fa-linkedin" aria-hidden="true"></i></a>
-                </div>
-            </div>
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h6><?= theme_escape_html(t('nav.categories')); ?></h6>
-                <ul class="footer-links">
-                    <?php
-                    $categories = function_exists('sidebar_topics') ? sidebar_topics() : array();
-                    foreach ($categories as $cat) :
-                        ?>
-                    <li><a href="<?= theme_topic_url($cat); ?>"><?= theme_escape_title($cat['topic_title'] ?? ''); ?></a></li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-            <div class="col-lg-4 col-md-6 mb-4">
-                <h6><?= theme_escape_html(t('nav.menu')); ?></h6>
-                <ul class="footer-links list-unstyled">
-                    <?php
-                    $footerNav = theme_navigation('footer');
-                    echo front_navigation(0, $footerNav);
-                    ?>
-                </ul>
-            </div>
-        </div>
-        <div class="copyright">
-            &copy; <?= date('Y'); ?> <?php
-            $siteName = function_exists('app_sitename') ? app_sitename() : '';
-            echo !empty($siteName) && $siteName !== 'Scriptlog 1.0' ? theme_escape_title($siteName) : 'TastyBites';
-            ?>. <?= theme_escape_html(t('footer.powered_by')); ?>.
-        </div>
+    // Site name always comes from settings - never hardcode the software name.
+    // Explicit trim() characters keep the pre-8.6 behaviour (PHP 8.6 also strips \f).
+    $siteName = function_exists('app_sitename') ? trim((string)app_sitename(), " \n\r\t\v\x00") : "";
+    ?>
+
+    <?php if (!empty($footerMenuItems)) : ?>
+    <div class="row footer-navigation" role="navigation" aria-label="<?= theme_escape_html(t('footer.navigation.aria_label')); ?>">
+      <div class="col-12">
+        <ul class="footer-nav list-inline text-center mb-4">
+          <?php foreach ($footerMenuItems as $item) : ?>
+                <?php
+            // Skip parent items with children in footer (keep flat)
+                $isParent = false;
+                foreach ($footerMenuItems as $checkItem) {
+                    if (isset($checkItem['parent_id']) && $checkItem['parent_id'] == $item['ID']) {
+                        $isParent = true;
+                        break;
+                    }
+                }
+                if ($isParent) {
+                    continue;
+                }
+                ?>
+            <li class="list-inline-item">
+              <a href="<?= theme_escape_html(function_exists('convert_menu_link') ? convert_menu_link((string)($item['menu_link'] ?? '#'), $permalinkEnabled) : (string)($item['menu_link'] ?? '#')); ?>" class="footer-nav-link">
+                <?= theme_escape_html($item['menu_label'] ?? ''); ?>
+              </a>
+            </li>
+          <?php endforeach; ?>
+        </ul>
+      </div>
     </div>
-</footer>
+    <?php endif; ?>
 
-<?php if (function_exists('theme_dir')) : ?>
-<script src="<?= theme_dir(); ?>assets/vendor/jquery/jquery.min.js?v=a5aaea4d1728" integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK" crossorigin="anonymous"></script>
-<script src="<?= theme_dir(); ?>assets/vendor/popper.js/umd/popper.min.js?v=efb8ab7a7951" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous" defer></script>
-<script src="<?= theme_dir(); ?>assets/vendor/bootstrap/js/bootstrap.min.js?v=09cf7946f79b" integrity="sha384-uefMccjFJAIv6A+rW+L4AHf99KvxDjWSu1z9VI8SKNVmz4sk7buKt/6v9KI65qnm" crossorigin="anonymous" defer></script>
-<script src="<?= theme_dir(); ?>assets/js/validator.min.js?v=d750b8448982" integrity="sha384-IVLGjVZ5yAK+F5rq00pVxaH2zVPOHaexaLQTy+iLpU8XTO4vdBpAxwX3VvilNzFe" crossorigin="anonymous" defer></script>
+    <hr class="footer-divider">
+
+    <!-- Social Links Section (optional - can be managed via admin in future) -->
+    <div class="row footer-social">
+      <div class="col-12 text-center">
+        <ul class="social-menu list-inline mb-4">
+          <li class="list-inline-item">
+            <a href="#" aria-label="Facebook" title="Facebook" target="_blank" rel="noopener noreferrer">
+              <i class="fa fa-facebook" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li class="list-inline-item">
+            <a href="#" aria-label="Twitter" title="Twitter" target="_blank" rel="noopener noreferrer">
+              <i class="fa fa-twitter" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li class="list-inline-item">
+            <a href="#" aria-label="Instagram" title="Instagram" target="_blank" rel="noopener noreferrer">
+              <i class="fa fa-instagram" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li class="list-inline-item">
+            <a href="#" aria-label="LinkedIn" title="LinkedIn" target="_blank" rel="noopener noreferrer">
+              <i class="fa fa-linkedin" aria-hidden="true"></i>
+            </a>
+          </li>
+          <li class="list-inline-item">
+            <a href="<?= theme_escape_html((string)app_url()); ?>/rss.php" aria-label="RSS Feed">
+              <i class="fa fa-rss" aria-hidden="true"></i>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="copyrights">
+    <div class="container">
+      <p>&copy; <?= theme_escape_html(date('Y')); ?> <?= $siteName !== '' ? theme_escape_html($siteName) . '. ' : ''; ?><?= theme_escape_html(t('footer.copyright')); ?>. <?= theme_escape_html(t('footer.powered_by', array('software' => 'Scriptlog'))); ?></p>
+    </div>
+  </div>
+</footer>
+<!-- JavaScript files-->
+<script src="<?= theme_dir(); ?>assets/vendor/jquery/jquery.min.js" integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK" crossorigin="anonymous"></script>
+<script src="<?= theme_dir(); ?>assets/vendor/popper.js/umd/popper.min.js" integrity="sha384-ZMP7rVo3mIykV+2+9J3UJ46jBk0WLaUAdn689aCwoqbBJiSnjAK/l8WvCWPIPm49" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/vendor/bootstrap/js/bootstrap.min.js" integrity="sha384-uefMccjFJAIv6A+rW+L4AHf99KvxDjWSu1z9VI8SKNVmz4sk7buKt/6v9KI65qnm" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/vendor/jquery.cookie/jquery.cookie.js" integrity="sha384-ch1nZWLCNJ31V+4aC8U2svT7i40Ru+O8WHeLF4Mvq4aS7VD5ciODxwuOCdkIsX86" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/vendor/@fancyapps/fancybox/jquery.fancybox.min.js" integrity="sha384-9P6MXH8lfxrzYEF6RdCaepmJsgsERWZGoUT0A7GtFJnA3drRC/UFhapoG1ETT/G/" crossorigin="anonymous" defer></script>
+<!-- Prism.js syntax highlighting -->
+<script src="<?= theme_dir(); ?>assets/vendor/prism/prism.js" integrity="sha384-Uo7StAor23ikLRSSe1KnYLOqudG1iH6SdjPpkuqmRZcmGDlbiKultKemHaJ9yzbd" crossorigin="anonymous" defer></script>
 <script src="<?= theme_dir(); ?>assets/js/front.min.js?v=d8b239744e3d" integrity="sha384-zCX7+DLQC49rBZ14DkzSPyhpgaXTXtk1dRdSlH7aBV5poouFfmPii+bTP/4VngG2" crossorigin="anonymous" defer></script>
-<script src="<?= theme_dir(); ?>assets/vendor/@fancyapps/fancybox/jquery.fancybox.min.js?v=bd58b262ae72" integrity="sha384-9P6MXH8lfxrzYEF6RdCaepmJsgsERWZGoUT0A7GtFJnA3drRC/UFhapoG1ETT/G/" crossorigin="anonymous" defer></script>
-<script src="<?= theme_dir(); ?>assets/js/search.min.js?v=8ec79d3c44ba" integrity="sha384-iz5N90A02tOoLdKiQ2UivZOVee8AC+kzVGdcJhXvFWIQwIFOHdLNu0rGN7Sje+y6" crossorigin="anonymous" defer></script>
-<script src="<?= theme_dir(); ?>assets/js/unlock-post.min.js?v=e66f371d04d3" integrity="sha384-NkKzpDeSB682ZQqYMFuEcsghhPX6gzWxD8phHVGSijG/yQM8t2TcskjfBr8GAo1J" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/js/jquery.marquee.min.js" integrity="sha384-WQc1hOZkcOOSA84mSoGlpISELGiMCzndtE9DqqiDoYBcUD65cMZqNR9Ut8Pfl5Sj" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/js/jquery.pause.min.js" integrity="sha384-ozxO7tw8nUwiSvQ7WYLD9xV5KlhtBKrlM3ej/cvXGEdJgc7NDJxAEzm9f/dzi5Ne" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/js/jquery.easing.min.js" integrity="sha384-leGYpHE9Tc4N9OwRd98xg6YFpB9shlc/RkilpFi0ljr3QD4tFoFptZvgnnzzwG4Q" crossorigin="anonymous" defer></script>
 <script src="<?= theme_dir(); ?>assets/js/comment-submission.min.js?v=8df80eba3cc6" integrity="sha384-RO3HpMEOwGndTi+GQwg/oakdqyhXLrWUPeGfAELqbgICG3BcdM732oGsGvlwB30G" crossorigin="anonymous" defer></script>
 <script src="<?= theme_dir(); ?>assets/js/load-comment.min.js?v=a1e4edbb39a4" integrity="sha384-+WShYmyLqB7FzUqG31kyIFKrqj+fZRydP6KsQU/Tr3VWc9LfOX2db8ql8PkBEYTH" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/js/validator.min.js" integrity="sha384-IVLGjVZ5yAK+F5rq00pVxaH2zVPOHaexaLQTy+iLpU8XTO4vdBpAxwX3VvilNzFe" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/js/wow.min.js" integrity="sha384-XOseRua7mFtme3Rj2toJG4TV6dhOfTuxqFD12kXAlEvssIFjcpwaC/MTx8+6BUPN" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/js/sina-nav.min.js" integrity="sha384-9iszGKzSIhu1BEKZdzZuu6WOLXRZuvE1AMg5nLn+Zi1t2C09NuIEywYzOk/lAJ1P" crossorigin="anonymous" defer></script>
 <script src="<?= theme_dir(); ?>assets/js/cookie-consent.min.js?v=849933f19de3" integrity="sha384-+Yc5DNW9JhQFG7c07tVmd1yk03uqFBDaobohF9qjWMAoP5LIuTTt6riEMj3xKl9A" crossorigin="anonymous" defer></script>
-    <?php if (is_rtl()) : ?>
-<script src="<?= theme_dir(); ?>assets/js/rtl.min.js?v=133aad6870ce" integrity="sha384-1+uymlvUWF7Mb7OqV3KH8vk4U+VtQ7p0j7e3HDd2yOZq/8fqkK0BwaeonSlO1+KR" crossorigin="anonymous" defer></script>
-    <?php endif; ?>
+<script src="<?= theme_dir(); ?>assets/js/search.min.js?v=8ec79d3c44ba" integrity="sha384-iz5N90A02tOoLdKiQ2UivZOVee8AC+kzVGdcJhXvFWIQwIFOHdLNu0rGN7Sje+y6" crossorigin="anonymous" defer></script>
+<script src="<?= theme_dir(); ?>assets/js/unlock-post.min.js" integrity="sha384-NkKzpDeSB682ZQqYMFuEcsghhPX6gzWxD8phHVGSijG/yQM8t2TcskjfBr8GAo1J" crossorigin="anonymous" defer></script>
+<?php if (is_rtl()) : ?>
+<script src="<?= theme_dir(); ?>assets/js/rtl.min.js" integrity="sha384-1+uymlvUWF7Mb7OqV3KH8vk4U+VtQ7p0j7e3HDd2yOZq/8fqkK0BwaeonSlO1+KR" crossorigin="anonymous" defer></script>
 <?php endif; ?>
 
-<?php
-if (function_exists('should_show_consent_banner') && should_show_consent_banner()) {
-    if (file_exists(__DIR__ . '/cookie-consent.php')) {
-        include __DIR__ . '/cookie-consent.php';
-    }
-}
-?>
+<!-- For All Plug-in Activation & Others -->
+ <script type="text/javascript" nonce="<?= defined('CSP_NONCE') ? theme_escape_html(CSP_NONCE) : ''; ?>">
+        window.addEventListener('load', function() {
+            if (typeof WOW !== 'undefined') {
+                new WOW().init();
+            }
+        });
+</script>
+
+<!-- Cookie Consent Banner (always present; JS shows it only when consent is missing/outdated) -->
+<?php if (file_exists(__DIR__ . '/cookie-consent.php')) : ?>
+    <?php include __DIR__ . '/cookie-consent.php'; ?>
+<?php endif; ?>
 
 </body>
 </html>

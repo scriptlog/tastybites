@@ -1035,6 +1035,36 @@ footer.main-footer {
     border-top: 1px solid rgba(255,255,255,0.1);
     padding-top: 20px;
 }
+/* Footer standard (blog footer parity): copyright block and social menu */
+footer.main-footer .copyrights {
+    margin-top: 40px;
+    color: #aaa;
+    font-size: 0.9rem;
+    text-align: center;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 20px;
+}
+footer.main-footer .social-menu {
+    margin-top: 20px;
+}
+footer.main-footer .social-menu li {
+    padding: 0 5px;
+}
+footer.main-footer .social-menu a {
+    color: white;
+    background-color: rgba(255,255,255,0.1);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+footer.main-footer .social-menu a:hover {
+    background-color: var(--primary-color);
+    transform: translateY(-3px);
+}
 footer.main-footer h5 {
     color: white;
     font-size: 1.5rem;
